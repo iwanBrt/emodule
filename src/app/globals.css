@@ -127,4 +127,9 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.35rem 0;
+  }
 }

@@ -21,6 +21,66 @@ function loadEnvFile(filename) {
   }
 }
 
+/**
+ * Mengurai 40 soal bank tryout langsung dari Lampiran B SPEC_emodul_kesetimbangan.md.
+ * Hanya dijalankan di server/CLI (tidak pernah masuk bundle klien).
+ */
+function parseTryoutQuestionsFromSpec() {
+  const specPath = path.resolve(process.cwd(), "SPEC_emodul_kesetimbangan.md");
+  const content = fs.readFileSync(specPath, "utf8");
+  const startIdx = content.indexOf("## Lampiran B.");
+  const endIdx = content.indexOf("## Lampiran C.");
+  if (startIdx === -1 || endIdx === -1) {
+    throw new Error("Bagian Lampiran B tidak ditemukan di SPEC_emodul_kesetimbangan.md.");
+  }
+
+  const section = content.slice(startIdx, endIdx);
+  const blocks = section.split(/\n(?=\*\*\d+\*\*\s*\|)/g);
+  const questions = [];
+
+  for (const block of blocks) {
+    const lines = block
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length < 7) continue;
+
+    const headerMatch = lines[0].match(
+      /^\*\*(\d+)\*\*\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*kunci\s+([A-E])/i
+    );
+    if (!headerMatch) continue;
+
+    const number = Number(headerMatch[1]);
+    const indicator = headerMatch[2].trim();
+    const level = headerMatch[3].trim();
+    const key = headerMatch[4].trim().toUpperCase();
+    const stem = lines[1];
+    const options = [];
+
+    for (const optLine of lines.slice(2)) {
+      const optMatch = optLine.match(/^-\s*([A-E])\.\s*(.+)$/);
+      if (optMatch) {
+        options.push({ label: optMatch[1], text: optMatch[2].trim() });
+      }
+    }
+
+    if (options.length === 5) {
+      questions.push({
+        bank: "tryout",
+        number,
+        indicator,
+        level,
+        stem,
+        options,
+        key,
+        explanation: null,
+      });
+    }
+  }
+
+  return questions;
+}
+
 loadEnvFile(".env.local");
 loadEnvFile(".env");
 
@@ -85,7 +145,7 @@ async function ensureAuthUser({ email, password, role, code }) {
 }
 
 async function main() {
-  console.log("Menjalankan seed Fase 1 (kelas contoh & akun 3 peran)...");
+  console.log("Menjalankan seed E-Modul (kelas, akun 3 peran, & 40 soal tryout)...");
 
   const { data: kelas, error: classError } = await admin
     .from("classes")
@@ -171,14 +231,14 @@ async function main() {
     }
   }
 
-  // Data awal minimal untuk verifikasi isolasi RLS Siswa A vs Siswa B
+  // Seed data contoh isolasi RLS Siswa A vs Siswa B
   const siswaAId = userIdsByCode["SISWA-01"];
   const siswaBId = userIdsByCode["SISWA-02"];
 
   await admin.from("progress").upsert(
     [
-      { user_id: siswaAId, item_slug: "konsep-dasar" },
-      { user_id: siswaBId, item_slug: "konsep-dasar" },
+      { user_id: siswaAId, item_slug: "materi:konsep-dasar" },
+      { user_id: siswaBId, item_slug: "materi:konsep-dasar" },
     ],
     { onConflict: "user_id,item_slug" }
   );
@@ -190,14 +250,14 @@ async function main() {
         lkpd_no: 2,
         group_name: "Kelompok A",
         members: "SISWA-01",
-        data: { catatan: "Data contoh LKPD Siswa A" },
+        data: { p1_q3: "16" },
       },
       {
         user_id: siswaBId,
         lkpd_no: 2,
         group_name: "Kelompok B",
         members: "SISWA-02",
-        data: { catatan: "Data rahasia LKPD Siswa B" },
+        data: { p1_q3: "Data rahasia Siswa B" },
       },
     ],
     { onConflict: "user_id,lkpd_no" }
@@ -211,11 +271,56 @@ async function main() {
     { onConflict: "user_id" }
   );
 
-  console.log("Seed selesai! Akun contoh siap digunakan:");
-  console.log("- Admin     : ADMIN01");
-  console.log("- Validator : VAL-MATERI-01 (ahli materi), VAL-MEDIA-01 (ahli media)");
-  console.log("- Siswa A   : Kelas XI-IPA-1 | Kode SISWA-01 | PIN 112233");
-  console.log("- Siswa B   : Kelas XI-IPA-1 | Kode SISWA-02 | PIN 445566");
+  // Seed 40 soal tryout Lampiran B ke database
+  const tryoutQuestions = parseTryoutQuestionsFromSpec();
+  if (tryoutQuestions.length !== 40) {
+    throw new Error(
+      `Diharapkan 40 soal tryout dari Lampiran B, tetapi terbaca ${tryoutQuestions.length}.`
+    );
+  }
+
+  const { data: insertedQuestions, error: qError } = await admin
+    .from("questions")
+    .upsert(tryoutQuestions, { onConflict: "bank,number" })
+    .select("id, number")
+    .order("number", { ascending: true });
+
+  if (qError || !insertedQuestions) {
+    throw new Error(`Gagal upsert 40 soal tryout: ${qError?.message}`);
+  }
+
+  const allTryoutIds = insertedQuestions.map((q) => q.id);
+
+  await admin.from("test_sets").upsert(
+    [
+      {
+        type: "tryout",
+        question_ids: allTryoutIds,
+        is_open: false,
+        duration_min: 60,
+      },
+      {
+        type: "pretest",
+        question_ids: [],
+        is_open: false,
+        duration_min: 45,
+      },
+      {
+        type: "posttest",
+        question_ids: [],
+        is_open: false,
+        duration_min: 45,
+      },
+    ],
+    { onConflict: "type" }
+  );
+
+  console.log("Seed selesai!");
+  console.log(`- Bank tryout : ${insertedQuestions.length} soal (Lampiran B)`);
+  console.log("- Admin       : ADMIN01");
+  console.log("- Validator   : VAL-MATERI-01 (materi), VAL-MEDIA-01 (media)");
+  console.log("- Siswa A     : Kelas XI-IPA-1 | Kode SISWA-01 | PIN 112233");
+  console.log("- Siswa B     : Kelas XI-IPA-1 | Kode SISWA-02 | PIN 445566");
 }
 
 main().catch((err) => {

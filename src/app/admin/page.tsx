@@ -2,10 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ArrowRight,
   BarChart3,
   ClipboardCheck,
-  Database,
-  Download,
   Lock,
   ShieldCheck,
   Users,
@@ -14,7 +13,6 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -23,37 +21,38 @@ import { requireSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Panel Admin",
-  description: "Panel peneliti dan guru untuk pengelolaan E-Modul Kesetimbangan Kimia.",
+  description:
+    "Panel peneliti dan guru untuk pengelolaan E-Modul Kesetimbangan Kimia.",
 };
 
-const ADMIN_MODULES = [
+const ADMIN_CARDS = [
   {
+    href: "/admin/kelas",
     title: "Kelas & Akun Siswa",
     description:
-      "Pembuatan kelas, kode siswa, PIN, dan penghapusan data pascapenelitian.",
-    phase: "Fase 5",
+      "Kelola kelas, buat kode siswa + PIN minimal 6 karakter, dan hapus data pascapenelitian.",
     icon: Users,
   },
   {
+    href: "/admin/tes",
     title: "Kontrol Tes Penelitian",
     description:
-      "Buka/tutup tryout, pretest, posttest, serta pemilihan 20 butir soal valid.",
-    phase: "Fase 5",
+      "Buka/tutup Tryout, Pretest, Posttest, atur durasi opsional, dan pilih 20 soal valid.",
     icon: Lock,
   },
   {
-    title: "Rekap Validasi & Angket",
-    description:
-      "Pantau penilaian 3 ahli materi, 3 ahli media, dan respons siswa.",
-    phase: "Fase 5–6",
-    icon: ClipboardCheck,
-  },
-  {
+    href: "/admin/analisis",
     title: "Analisis Statistik & Ekspor CSV",
     description:
-      "Validitas, KR-20, kesukaran, daya pembeda, pengecoh, N-Gain, dan one-sample t-test.",
-    phase: "Fase 6",
+      "Validitas, KR-20, kesukaran, daya pembeda, pengecoh, kelayakan, N-Gain, one-sample t-test, dan ekspor CSV.",
     icon: BarChart3,
+  },
+  {
+    href: "/validasi",
+    title: "Pratinjau Lembar Validasi",
+    description:
+      "Tinjau instrumen validasi ahli materi (27 butir) dan ahli media (26 butir).",
+    icon: ClipboardCheck,
   },
 ] as const;
 
@@ -68,16 +67,16 @@ async function AdminContent() {
             <div className="space-y-1.5">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                 <ShieldCheck className="size-3.5" />
-                <span>Akses Khusus Peneliti / Guru</span>
+                <span>Panel Peneliti / Guru</span>
               </span>
               <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Panel Admin E-Modul
+                Dashboard Admin E-Modul
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Anda masuk sebagai{" "}
-                <strong className="text-foreground">{user.code}</strong>. Route
-                ini dilindungi oleh proxy server dan kebijakan RLS sehingga
-                siswa maupun validator tidak dapat mengaksesnya.
+                Masuk sebagai{" "}
+                <strong className="text-foreground">{user.code}</strong>. Kelola
+                kelas, tes penelitian, serta analisis statistik dan ekspor CSV
+                dari sini.
               </p>
             </div>
 
@@ -93,46 +92,30 @@ async function AdminContent() {
         </section>
 
         <section className="grid gap-3 sm:grid-cols-2">
-          {ADMIN_MODULES.map((item) => {
+          {ADMIN_CARDS.map((item) => {
             const Icon = item.icon;
             return (
-              <Card key={item.title} className="border border-border/80">
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="flex size-9 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-                      <Icon className="size-4" />
-                    </span>
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                      {item.phase}
-                    </span>
-                  </div>
-                  <CardTitle className="pt-2 text-base font-semibold">
-                    {item.title}
-                  </CardTitle>
-                  <CardDescription className="text-sm leading-relaxed">
-                    {item.description}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+              <Link key={item.href} href={item.href} className="group block">
+                <Card className="h-full border border-border/80 transition-colors group-hover:border-primary/50 group-hover:bg-secondary/20">
+                  <CardHeader>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                        <Icon className="size-5" />
+                      </span>
+                      <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                    </div>
+                    <CardTitle className="pt-2 text-base font-semibold group-hover:text-primary">
+                      {item.title}
+                    </CardTitle>
+                    <CardDescription className="text-sm leading-relaxed">
+                      {item.description}
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
             );
           })}
         </section>
-
-        <Card className="border border-border/80 bg-muted/30">
-          <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <Database className="size-4 text-primary" />
-              <span>
-                Kunci jawaban dan penilaian hanya diproses di server (tidak
-                pernah dikirim ke bundle klien).
-              </span>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-              <Download className="size-3.5" />
-              Ekspor CSV tersedia di Fase 6
-            </span>
-          </CardContent>
-        </Card>
       </div>
     </AppShell>
   );

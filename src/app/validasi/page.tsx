@@ -1,36 +1,66 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpenCheck, ClipboardCheck, Eye } from "lucide-react";
+import { ClipboardCheck, Eye } from "lucide-react";
+import { ValidasiForm } from "@/components/instruments/validasi-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { EXPERT_TYPE_LABELS } from "@/lib/auth/constants";
 import { requireSessionUser } from "@/lib/auth/session";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Lembar Validasi",
-  description: "Ruang kerja validator ahli materi dan ahli media E-Modul Kesetimbangan Kimia.",
+  description:
+    "Ruang kerja validator ahli materi dan ahli media E-Modul Kesetimbangan Kimia.",
 };
 
 async function ValidasiContent() {
   const user = await requireSessionUser(["validator", "admin"]);
-  const expertLabel = user.expertType
-    ? EXPERT_TYPE_LABELS[user.expertType]
-    : "Pratinjau Admin";
+  const activeType: "materi" | "media" =
+    user.expertType === "media" ? "media" : "materi";
+  const isAdminPreview = user.role === "admin";
 
-  const itemCount =
-    user.expertType === "materi"
-      ? "27 butir (skor maksimum 108)"
-      : user.expertType === "media"
-        ? "26 butir (skor maksimum 104)"
-        : "27 butir ahli materi & 26 butir ahli media";
+  const initialScores: Record<number, number> = {};
+  let initialSummary = {
+    validatorName: "",
+    validatorNip: "",
+    validatedAt: "",
+    comment: "",
+    verdict: "revisi" as "tanpa_revisi" | "revisi" | "belum_layak",
+  };
+
+  if (isSupabaseConfigured() && user.role === "validator") {
+    const supabase = await createServerSupabaseClient();
+    const { data: valRows } = await supabase
+      .from("validations")
+      .select("item_no, score")
+      .eq("validator_id", user.id)
+      .eq("type", activeType);
+
+    for (const row of valRows ?? []) {
+      initialScores[row.item_no] = row.score;
+    }
+
+    const { data: summary } = await supabase
+      .from("validation_summaries")
+      .select("validator_name, validator_nip, validated_at, comment, verdict")
+      .eq("validator_id", user.id)
+      .maybeSingle();
+
+    if (summary) {
+      initialSummary = {
+        validatorName: summary.validator_name ?? "",
+        validatorNip: summary.validator_nip ?? "",
+        validatedAt: summary.validated_at ?? "",
+        comment: summary.comment ?? "",
+        verdict:
+          (summary.verdict as "tanpa_revisi" | "revisi" | "belum_layak") ??
+          "revisi",
+      };
+    }
+  }
 
   return (
     <AppShell user={user} activeSection="validasi">
@@ -40,16 +70,19 @@ async function ValidasiContent() {
             <div className="space-y-1.5">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                 <ClipboardCheck className="size-3.5" />
-                <span>Validator • {expertLabel}</span>
+                <span>
+                  Validator •{" "}
+                  {user.expertType
+                    ? EXPERT_TYPE_LABELS[user.expertType]
+                    : "Pratinjau Admin (Ahli Materi)"}
+                </span>
               </span>
               <h1 className="text-2xl font-bold tracking-tight text-foreground">
                 Lembar Validasi E-Modul
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Selamat datang,{" "}
-                <strong className="text-foreground">{user.code}</strong>. Anda
-                dapat mencoba seluruh halaman e-modul terlebih dahulu sebelum
-                mengisi instrumen validasi ({itemCount}).
+                Silakan coba seluruh halaman e-modul terlebih dahulu sebelum
+                mengisi penilaian di bawah ini.
               </p>
             </div>
 
@@ -64,32 +97,12 @@ async function ValidasiContent() {
           </div>
         </section>
 
-        <Card className="border border-border/80">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <BookOpenCheck className="size-5 text-primary" />
-              <CardTitle className="text-base font-semibold">
-                Instrumen Validasi (Diaktifkan di Fase 5)
-              </CardTitle>
-            </div>
-            <CardDescription className="text-sm leading-relaxed">
-              Skala 4 (Sangat Baik) sampai 1 (Tidak Baik), kolom komentar,
-              identitas validator (nama, NIP, tanggal), dan kesimpulan kelayakan
-              (layak tanpa revisi / dengan revisi / belum layak).
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Skema database untuk tabel{" "}
-            <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-              validations
-            </code>{" "}
-            dan{" "}
-            <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-              validation_summaries
-            </code>{" "}
-            beserta proteksi RLS sudah siap digunakan.
-          </CardContent>
-        </Card>
+        <ValidasiForm
+          type={activeType}
+          readOnlyPreview={isAdminPreview}
+          initialScores={initialScores}
+          initialSummary={initialSummary}
+        />
       </div>
     </AppShell>
   );
