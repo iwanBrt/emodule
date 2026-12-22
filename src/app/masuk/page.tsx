@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { FlaskConical, LockKeyhole, Shield } from "lucide-react";
+import { FlaskConical, LockKeyhole, Shield, Sparkles } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -28,89 +28,118 @@ async function LoginFormSection({
   );
 }
 
+const FEATURES = [
+  {
+    icon: Shield,
+    title: "Privasi siswa terjaga",
+    desc: "Cukup kode kelas, kode siswa, dan PIN — tanpa data pribadi.",
+  },
+  {
+    icon: LockKeyhole,
+    title: "Akses terpisah 3 peran",
+    desc: "Siswa, validator, dan peneliti/guru punya ruang kerja sendiri.",
+  },
+  {
+    icon: Sparkles,
+    title: "Pendamping belajar CHEM",
+    desc: "Bantuan langkah demi langkah di materi, LKPD, dan latihan.",
+  },
+] as const;
+
 export default function MasukPage({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string | string[] }>;
 }) {
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-gradient-to-b from-secondary/35 via-background to-background px-4 py-8 sm:px-6 sm:py-12">
-      <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-        {/* Panel identitas modul */}
-        <section className="space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-3.5 py-1 text-xs font-semibold text-primary">
-            <FlaskConical className="size-3.5" />
-            <span>Kimia Kelas XI SMA • Kurikulum Merdeka</span>
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-8 sm:px-6">
+      <div className="w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-black/5 md:grid md:grid-cols-2">
+        {/* Panel brand */}
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground md:flex">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 -left-20 size-80 rounded-full bg-white/5"
+          />
+
+          <div className="relative flex items-center gap-2.5">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+              <FlaskConical className="size-5" />
+            </span>
+            <div className="leading-tight">
+              <p className="text-sm font-semibold">E-Modul Kimia</p>
+              <p className="text-xs opacity-80">Kelas XI SMA • Fase F</p>
+            </div>
           </div>
 
-          <div className="space-y-3">
-            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              E-Modul Kesetimbangan Kimia
+          <div className="relative space-y-4">
+            <h1 className="text-3xl leading-tight font-bold tracking-tight">
+              Kesetimbangan Kimia
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-              Bahan ajar digital interaktif untuk mempelajari konsep
-              kesetimbangan dinamis, tetapan kesetimbangan{" "}
-              <span className="font-semibold text-foreground">
-                K<sub>c</sub>
-              </span>{" "}
-              dan{" "}
-              <span className="font-semibold text-foreground">
-                K<sub>p</sub>
-              </span>
-              , serta asas Le Chatelier, dilengkapi pendamping belajar{" "}
-              <span className="font-semibold text-primary">Tanya CHEM</span>.
+            <p className="text-base leading-relaxed opacity-90">
+              Pelajari kesetimbangan dinamis, tetapan K<sub>c</sub> dan K
+              <sub>p</sub>, serta asas Le Chatelier secara interaktif.
             </p>
           </div>
 
-          <div className="grid gap-3 pt-1 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="flex items-start gap-3.5 rounded-2xl border border-border/60 bg-card/85 p-4">
-              <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                <Shield className="size-4" />
-              </span>
-              <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold text-foreground">
-                  Privasi Siswa Terjaga
-                </h2>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Masuk siswa hanya memakai kode kelas, kode siswa, dan PIN
-                  tanpa email pribadi, NIS, atau nama asli.
-                </p>
-              </div>
-            </div>
+          <ul className="relative space-y-4">
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
+              return (
+                <li key={f.title} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                    <Icon className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold">{f.title}</p>
+                    <p className="text-xs leading-relaxed opacity-80">
+                      {f.desc}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
 
-            <div className="flex items-start gap-3.5 rounded-2xl border border-border/60 bg-card/85 p-4">
-              <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                <LockKeyhole className="size-4" />
-              </span>
-              <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold text-foreground">
-                  Akses Terpisah 3 Peran
-                </h2>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Siswa hanya mengakses data belajarnya sendiri. Validator dan
-                  peneliti/guru memiliki ruang kerja terpisah.
-                </p>
-              </div>
+        {/* Panel form */}
+        <section
+          aria-label="Formulir masuk"
+          className="flex flex-col justify-center px-6 py-10 sm:px-10"
+        >
+          {/* Brand ringkas untuk layar HP */}
+          <div className="mb-8 flex items-center gap-2.5 md:hidden">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <FlaskConical className="size-5" />
+            </span>
+            <div className="leading-tight">
+              <p className="text-sm font-semibold text-foreground">
+                E-Modul Kesetimbangan Kimia
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Kelas XI SMA • Tanya CHEM
+              </p>
             </div>
           </div>
-        </section>
 
-        {/* Form Login 3 Peran */}
-        <section aria-label="Formulir masuk" className="w-full max-w-md justify-self-center lg:justify-self-end">
-          <Suspense
-            fallback={
-              <div className="h-[420px] w-full animate-pulse rounded-2xl border border-border bg-card" />
-            }
-          >
-            <LoginFormSection searchParams={searchParams} />
-          </Suspense>
+          <div className="mx-auto w-full max-w-sm">
+            <Suspense
+              fallback={
+                <div className="h-[420px] w-full animate-pulse rounded-xl bg-muted" />
+              }
+            >
+              <LoginFormSection searchParams={searchParams} />
+            </Suspense>
+          </div>
+
+          <p className="mt-10 text-center text-xs text-muted-foreground">
+            SMA Negeri 2 Percut Sei Tuan • TA 2026/2027
+          </p>
         </section>
       </div>
-
-      <footer className="mx-auto mt-10 w-full max-w-5xl border-t border-border/60 pt-4 text-center text-xs text-muted-foreground">
-        Pengembangan E-Modul Kesetimbangan Kimia • SMA Negeri 2 Percut Sei Tuan
-        • TA 2026/2027
-      </footer>
     </div>
   );
 }
