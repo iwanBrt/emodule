@@ -2,10 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Info, ListChecks } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { TanyaChemWidget } from "@/components/tutor/tanya-chem-widget";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPublicQuestionsByBank } from "@/lib/activities/actions";
 import { requireSessionUser } from "@/lib/auth/session";
 import { getSubmateriBySlug, SUBMATERI_LIST } from "@/lib/content/curriculum";
@@ -39,76 +37,64 @@ async function LatihanContent({
 
   return (
     <AppShell user={user} activeSection="latihan">
-      <div className="space-y-6">
+      <div className="max-w-3xl space-y-8">
         <nav
           aria-label="Pilih latihan submateri"
-          className="flex gap-1.5 overflow-x-auto pb-1"
+          className="flex gap-5 overflow-x-auto border-b border-border"
         >
-          {SUBMATERI_LIST.map((sub) => (
-            <Link
-              key={sub.slug}
-              href={`/latihan/${sub.slug}`}
-              className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                sub.slug === meta.slug
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground/80 hover:border-primary/40"
-              }`}
-            >
-              Latihan {sub.order}: {sub.shortTitle}
-            </Link>
-          ))}
+          {SUBMATERI_LIST.map((sub) => {
+            const active = sub.slug === meta.slug;
+            return (
+              <Link
+                key={sub.slug}
+                href={`/latihan/${sub.slug}`}
+                className={`-mb-px shrink-0 border-b-2 py-2.5 text-xs transition-colors sm:text-sm ${
+                  active
+                    ? "border-foreground font-semibold text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {sub.order}. {sub.shortTitle}
+              </Link>
+            );
+          })}
         </nav>
 
-        <section className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <ListChecks className="size-3.5" />
-            <span>Latihan Submateri • Indikator {meta.indicator}</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Latihan: {meta.title}
+        <header className="space-y-1.5">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Latihan Submateri · Indikator {meta.indicator}
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            {meta.title}
           </h1>
-        </section>
+        </header>
 
-        {/* Tanya CHEM muncul di halaman latihan sesuai spec bagian 5 */}
         <TanyaChemWidget
           pageContext={`Latihan Submateri ${meta.order}: ${meta.title}`}
         />
 
         {questions.length === 0 ? (
-          <Card className="border border-amber-300/70 bg-amber-50">
-            <CardContent className="flex items-start gap-3 pt-4 text-sm text-amber-950">
-              <Info className="mt-0.5 size-5 shrink-0 text-amber-700" />
-              <div className="space-y-1">
-                <p className="font-semibold">
-                  TODO-KONTEN: Soal latihan submateri {meta.shortTitle} belum
-                  tersedia
-                </p>
-                <p className="leading-relaxed">
-                  Sesuai spesifikasi (bagian 11), soal latihan disusun peneliti
-                  dan diverifikasi ahli materi serta terpisah dari soal
-                  pretest/posttest. Setelah diisi pada tabel{" "}
-                  <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">
-                    questions
-                  </code>{" "}
-                  dengan{" "}
-                  <code className="font-mono text-xs">bank = &apos;latihan&apos;</code>,
-                  daftar soal akan muncul otomatis di sini.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <p className="border-l-2 border-amber-500 pl-3.5 text-sm leading-relaxed text-muted-foreground">
+            <strong className="text-foreground">
+              TODO-KONTEN: Soal latihan {meta.shortTitle} belum tersedia.
+            </strong>{" "}
+            Soal latihan disusun peneliti dan diverifikasi ahli materi (terpisah
+            dari soal pretest/posttest). Setelah dimasukkan ke tabel{" "}
+            <code className="font-mono text-xs">questions</code> dengan{" "}
+            <code className="font-mono text-xs">bank = &apos;latihan&apos;</code>,
+            soal otomatis tampil di halaman ini.
+          </p>
         ) : (
-          <div className="space-y-4">
+          <ol className="divide-y divide-border border-y border-border">
             {questions.map((q, idx) => (
-              <Card key={q.id} className="border border-border/80">
-                <CardHeader>
-                  <CardTitle className="text-base leading-relaxed font-medium">
-                    {idx + 1}. {q.stem}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
+              <li key={q.id} className="py-5 text-base leading-7 text-foreground">
+                <span className="mr-3 font-mono text-xs text-muted-foreground">
+                  {idx + 1}.
+                </span>
+                {q.stem}
+              </li>
             ))}
-          </div>
+          </ol>
         )}
       </div>
     </AppShell>
@@ -123,8 +109,8 @@ export default function LatihanSlugPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
-          Memuat latihan submateri...
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
+          Memuat latihan...
         </div>
       }
     >

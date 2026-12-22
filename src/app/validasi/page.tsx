@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClipboardCheck, Eye } from "lucide-react";
 import { ValidasiForm } from "@/components/instruments/validasi-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
@@ -53,7 +52,8 @@ async function ValidasiContent() {
       initialSummary = {
         validatorName: summary.validator_name ?? "",
         validatorNip: summary.validator_nip ?? "",
-        validatedAt: summary.validated_at ?? "",
+        validatedAt:
+          summary.validated_at ?? new Date().toISOString().slice(0, 10),
         comment: summary.comment ?? "",
         verdict:
           (summary.verdict as "tanpa_revisi" | "revisi" | "belum_layak") ??
@@ -64,38 +64,32 @@ async function ValidasiContent() {
 
   return (
     <AppShell user={user} activeSection="validasi">
-      <div className="space-y-6">
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                <ClipboardCheck className="size-3.5" />
-                <span>
-                  Validator •{" "}
-                  {user.expertType
-                    ? EXPERT_TYPE_LABELS[user.expertType]
-                    : "Pratinjau Admin (Ahli Materi)"}
-                </span>
-              </span>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Lembar Validasi E-Modul
-              </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Silakan coba seluruh halaman e-modul terlebih dahulu sebelum
-                mengisi penilaian di bawah ini.
-              </p>
-            </div>
-
-            <Button
-              render={<Link href="/" />}
-              size="sm"
-              className="h-9 gap-1.5 px-3.5"
-            >
-              <Eye className="size-4" />
-              <span>Coba Halaman E-Modul</span>
-            </Button>
+      <div className="max-w-3xl space-y-8">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              {user.expertType
+                ? EXPERT_TYPE_LABELS[user.expertType]
+                : "Pratinjau Admin (Ahli Materi)"}
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Lembar Validasi E-Modul
+            </h1>
+            <p className="text-sm text-muted-foreground sm:text-base">
+              Tinjau seluruh halaman e-modul terlebih dahulu sebelum mengisi
+              penilaian di bawah ini.
+            </p>
           </div>
-        </section>
+
+          <Button
+            render={<Link href="/" />}
+            variant="outline"
+            size="sm"
+            className="h-9 px-3.5"
+          >
+            Buka Halaman E-Modul
+          </Button>
+        </header>
 
         <ValidasiForm
           type={activeType}
@@ -112,7 +106,7 @@ export default function ValidasiPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat halaman validasi...
         </div>
       }

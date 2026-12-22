@@ -1,26 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Info, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { saveSurveyAction } from "@/lib/instruments/actions";
 import { ANGKET_SISWA_ITEMS } from "@/lib/instruments/items";
 
 const LIKERT_OPTIONS = [
-  { value: 4, label: "SS (4)", desc: "Sangat Setuju" },
-  { value: 3, label: "S (3)", desc: "Setuju" },
-  { value: 2, label: "TS (2)", desc: "Tidak Setuju" },
-  { value: 1, label: "STS (1)", desc: "Sangat Tidak Setuju" },
+  { value: 4, short: "SS", desc: "Sangat Setuju" },
+  { value: 3, short: "S", desc: "Setuju" },
+  { value: 2, short: "TS", desc: "Tidak Setuju" },
+  { value: 1, short: "STS", desc: "Sangat Tidak Setuju" },
 ] as const;
 
 interface AngketFormProps {
@@ -59,132 +51,121 @@ export function AngketForm({
         return;
       }
       setSaved(true);
-      toast.success("Terima kasih! Respons angket Anda berhasil disimpan.");
+      toast.success("Respons angket berhasil disimpan.");
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-300/70 bg-amber-50 p-3.5 text-sm text-amber-950">
-        <Info className="mt-0.5 size-4 shrink-0 text-amber-700" />
-        <p className="leading-relaxed">
-          <strong>TODO-KONTEN:</strong> Pernyataan di bawah ini merujuk
-          ringkasan Lampiran C spec. Sebelum uji coba lapangan, salin redaksi
-          persis Lampiran 8 proposal ke{" "}
+    <form onSubmit={handleSubmit} className="space-y-8">
+      <div className="space-y-2">
+        <p className="border-l-2 border-amber-500 pl-3.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          <strong className="text-foreground">TODO-KONTEN:</strong> Sebelum uji
+          lapangan, salin redaksi persis Lampiran 8 proposal ke{" "}
           <code className="font-mono text-xs">src/lib/instruments/items.ts</code>.
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Keterangan skala: <strong>SS</strong> = Sangat Setuju (4) ·{" "}
+          <strong>S</strong> = Setuju (3) · <strong>TS</strong> = Tidak Setuju
+          (2) · <strong>STS</strong> = Sangat Tidak Setuju (1).
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-border border-y border-border">
         {ANGKET_SISWA_ITEMS.map((item) => (
-          <Card key={item.no} className="border border-border/80">
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-semibold uppercase tracking-wide text-primary">
-                Butir {item.no} • {item.aspect}
-              </CardDescription>
-              <CardTitle className="text-base leading-relaxed font-medium">
+          <div
+            key={item.no}
+            className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center sm:gap-6"
+          >
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground">{item.aspect}</p>
+              <p className="text-sm leading-relaxed text-foreground sm:text-base">
+                <span className="mr-2 font-mono text-xs text-muted-foreground">
+                  {item.no}.
+                </span>
                 {item.statement}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {LIKERT_OPTIONS.map((opt) => {
-                  const selected = scores[item.no] === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() =>
-                        setScores((prev) => ({ ...prev, [item.no]: opt.value }))
-                      }
-                      className={`rounded-lg border px-3 py-2 text-left transition-colors ${
-                        selected
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-card hover:border-primary/40"
-                      }`}
-                    >
-                      <p className="text-sm font-bold">{opt.label}</p>
-                      <p className="text-[11px] opacity-85">{opt.desc}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+              </p>
+            </div>
+
+            <div className="flex shrink-0 gap-1.5">
+              {LIKERT_OPTIONS.map((opt) => {
+                const selected = scores[item.no] === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    title={opt.desc}
+                    onClick={() =>
+                      setScores((prev) => ({ ...prev, [item.no]: opt.value }))
+                    }
+                    className={`h-9 min-w-[44px] rounded-md border px-2.5 text-xs font-medium transition-colors ${
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {opt.short}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         ))}
       </div>
 
-      <Card className="border border-border/80">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">
-            Pertanyaan Isian Terbuka
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="angket-helpful">
-              1. Bagian e-modul mana yang paling membantu kamu belajar?
-            </Label>
-            <Textarea
-              id="angket-helpful"
-              rows={2}
-              value={helpful}
-              onChange={(e) => setHelpful(e.target.value)}
-              className="text-base"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="angket-difficulty">
-              2. Kesulitan apa yang kamu alami saat menggunakan e-modul?
-            </Label>
-            <Textarea
-              id="angket-difficulty"
-              rows={2}
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
-              className="text-base"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="angket-suggestion">
-              3. Saran perbaikan untuk e-modul ini:
-            </Label>
-            <Textarea
-              id="angket-suggestion"
-              rows={2}
-              value={suggestion}
-              onChange={(e) => setSuggestion(e.target.value)}
-              className="text-base"
-            />
-          </div>
-        </CardContent>
-      </Card>
+      <section className="space-y-4">
+        <h2 className="text-base font-semibold text-foreground">
+          Pertanyaan Isian Terbuka
+        </h2>
+        <div className="space-y-1.5">
+          <Label htmlFor="angket-helpful">
+            1. Bagian e-modul mana yang paling membantu kamu belajar?
+          </Label>
+          <Textarea
+            id="angket-helpful"
+            rows={2}
+            value={helpful}
+            onChange={(e) => setHelpful(e.target.value)}
+            className="text-base"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="angket-difficulty">
+            2. Kesulitan apa yang kamu alami saat menggunakan e-modul?
+          </Label>
+          <Textarea
+            id="angket-difficulty"
+            rows={2}
+            value={difficulty}
+            onChange={(e) => setDifficulty(e.target.value)}
+            className="text-base"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="angket-suggestion">
+            3. Saran perbaikan untuk e-modul ini:
+          </Label>
+          <Textarea
+            id="angket-suggestion"
+            rows={2}
+            value={suggestion}
+            onChange={(e) => setSuggestion(e.target.value)}
+            className="text-base"
+          />
+        </div>
+      </section>
 
-      <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CheckCircle2 className="size-4 text-primary" />
-          <span>
-            Terisi {answeredCount} dari 18 pernyataan
-            {saved ? " • Tersimpan" : ""}
-          </span>
-        </p>
+      <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-xs text-muted-foreground">
+          Terisi {answeredCount} dari 18 pernyataan
+          {saved ? " · Tersimpan" : ""}
+        </span>
         <Button
           type="submit"
           size="lg"
           disabled={isPending}
-          className="h-11 gap-2 px-5 text-base font-semibold"
+          className="h-10 px-5 text-sm font-medium"
         >
-          {isPending ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              <span>Menyimpan...</span>
-            </>
-          ) : (
-            <>
-              <Save className="size-4" />
-              <span>Kirim Angket Respons</span>
-            </>
-          )}
+          {isPending ? "Menyimpan..." : "Kirim Angket Respons"}
         </Button>
       </div>
     </form>

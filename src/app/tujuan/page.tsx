@@ -1,16 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, HelpCircle, Target } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { requireSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -56,95 +48,77 @@ async function TujuanContent() {
 
   return (
     <AppShell user={user} activeSection="tujuan">
-      <div className="space-y-6">
-        <section className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <Target className="size-3.5" />
-            <span>Kurikulum Merdeka • Fase F (Kelas XI)</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <div className="max-w-3xl space-y-10">
+        <header className="space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Kurikulum Merdeka · Fase F (Kelas XI)
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Capaian &amp; Tujuan Pembelajaran
           </h1>
+        </header>
+
+        <section className="grid gap-6 border-y border-border py-6 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Capaian Pembelajaran (CP)
+            </h2>
+            <p className="text-base leading-7 text-foreground">
+              Menganalisis kesetimbangan kimia dan penerapannya.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Tujuan Pembelajaran (TP 11.4)
+            </h2>
+            <p className="text-base leading-7 text-foreground">
+              Murid mampu menganalisis pergerakan partikel zat sebelum dan
+              sesudah reaksi untuk memahami konsep kesetimbangan kimia.
+            </p>
+          </div>
         </section>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Card className="border border-primary/25 bg-primary/5">
-            <CardHeader>
-              <CardTitle className="text-base font-semibold text-primary">
-                Capaian Pembelajaran (CP) Fase F
-              </CardTitle>
-              <CardDescription className="text-base leading-relaxed text-foreground">
-                Menganalisis kesetimbangan kimia dan penerapannya.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card className="border border-border/80">
-            <CardHeader>
-              <CardTitle className="text-base font-semibold text-foreground">
-                Tujuan Pembelajaran (TP 11.4)
-              </CardTitle>
-              <CardDescription className="text-base leading-relaxed text-foreground/90">
-                Murid mampu menganalisis pergerakan partikel zat sebelum dan
-                sesudah reaksi untuk memahami konsep kesetimbangan kimia.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
-
-        <Card className="border border-border/80">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold">
-              Indikator Tujuan Pembelajaran (11.4.1 – 11.4.5)
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold text-foreground">
+            Indikator Ketercapaian Tujuan Pembelajaran
+          </h2>
+          <div className="divide-y divide-border border-y border-border">
             {INDICATORS.map((ind) => (
               <Link
                 key={ind.code}
                 href={ind.href}
-                className="flex items-start gap-3 rounded-xl border border-border/70 bg-muted/25 p-3.5 transition-colors hover:border-primary/40 hover:bg-secondary/30"
+                className="group flex items-baseline gap-4 py-3.5"
               >
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
-                <div className="space-y-0.5">
-                  <p className="text-xs font-bold uppercase tracking-wide text-primary">
-                    Indikator {ind.code}
-                  </p>
-                  <p className="text-base leading-relaxed text-foreground">
-                    {ind.text}
-                  </p>
-                </div>
+                <span className="shrink-0 font-mono text-xs font-medium text-primary">
+                  {ind.code}
+                </span>
+                <span className="text-base text-foreground group-hover:text-primary group-hover:underline">
+                  {ind.text}
+                </span>
               </Link>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        <Card className="border border-border/80 bg-secondary/25">
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <HelpCircle className="size-5 text-primary" />
-              <CardTitle className="text-base font-semibold">
-                Pertanyaan Pemantik (Modul Ajar)
-              </CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <ol className="list-decimal space-y-2 pl-5 text-base leading-relaxed text-foreground/90">
-              {SPARK_QUESTIONS.map((q) => (
-                <li key={q}>{q}</li>
-              ))}
-            </ol>
-          </CardContent>
-        </Card>
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold text-foreground">
+            Pertanyaan Pemantik
+          </h2>
+          <ol className="list-decimal space-y-2 pl-5 text-base leading-7 text-muted-foreground">
+            {SPARK_QUESTIONS.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ol>
+        </section>
 
         <div className="flex justify-end">
           <Button
             render={<Link href="/peta-konsep" />}
             size="lg"
-            className="h-11 gap-2 px-4"
+            className="h-10 px-4 text-sm font-medium"
           >
-            <span>Lanjut ke Peta Konsep</span>
-            <ArrowRight className="size-4" />
+            Lanjut ke Peta Konsep
           </Button>
         </div>
       </div>
@@ -156,7 +130,7 @@ export default function TujuanPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat tujuan pembelajaran...
         </div>
       }

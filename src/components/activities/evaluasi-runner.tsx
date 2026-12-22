@@ -1,16 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Info, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   submitEvaluasiAction,
   type PublicQuestion,
@@ -31,26 +23,16 @@ export function EvaluasiRunner({ questions }: EvaluasiRunnerProps) {
 
   if (questions.length === 0) {
     return (
-      <Card className="border border-amber-300/70 bg-amber-50">
-        <CardContent className="flex items-start gap-3 pt-4 text-sm text-amber-950">
-          <Info className="mt-0.5 size-5 shrink-0 text-amber-700" />
-          <div className="space-y-1">
-            <p className="font-semibold">
-              TODO-KONTEN: Bank soal evaluasi akhir belum diisi
-            </p>
-            <p className="leading-relaxed">
-              Soal evaluasi akhir disusun peneliti dan diverifikasi ahli materi,
-              terpisah dari soal pretest/posttest. Setelah dimasukkan ke tabel{" "}
-              <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">
-                questions
-              </code>{" "}
-              (<code className="font-mono text-xs">bank = &apos;evaluasi&apos;</code>),
-              halaman ini otomatis menampilkan soal dan menghitung skor di
-              server setelah dikirim.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <p className="border-l-2 border-amber-500 pl-3.5 text-sm leading-relaxed text-muted-foreground">
+        <strong className="text-foreground">
+          TODO-KONTEN: Bank soal evaluasi akhir belum diisi.
+        </strong>{" "}
+        Soal evaluasi akhir disusun peneliti dan diverifikasi ahli materi
+        (terpisah dari soal pretest/posttest). Setelah dimasukkan ke tabel{" "}
+        <code className="font-mono text-xs">questions</code> dengan{" "}
+        <code className="font-mono text-xs">bank = &apos;evaluasi&apos;</code>,
+        halaman ini otomatis menampilkan soal dan menghitung skor di server.
+      </p>
     );
   }
 
@@ -72,82 +54,73 @@ export function EvaluasiRunner({ questions }: EvaluasiRunnerProps) {
         correctCount: res.correctCount,
         totalCount: res.totalCount,
       });
-      toast.success("Evaluasi selesai dinilai di server.");
+      toast.success("Evaluasi selesai dinilai.");
     });
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       {result && (
-        <Card className="border border-primary/30 bg-primary/5">
-          <CardHeader>
-            <div className="flex items-center gap-2 text-primary">
-              <CheckCircle2 className="size-5" />
-              <CardTitle className="text-xl font-bold">
-                Skor Evaluasi: {result.score}
-              </CardTitle>
-            </div>
-            <CardDescription className="text-base text-foreground">
-              Benar {result.correctCount} dari {result.totalCount} soal.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <div className="space-y-1 border-y border-border py-5">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Hasil Evaluasi Akhir
+          </p>
+          <p className="text-2xl font-semibold text-foreground">
+            Skor {result.score}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Benar {result.correctCount} dari {result.totalCount} soal.
+          </p>
+        </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {questions.map((q, idx) => (
-          <Card key={q.id} className="border border-border/80">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base leading-relaxed font-medium">
-                {idx + 1}. {q.stem}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {q.options.map((opt) => {
-                const active = answers[q.id] === opt.label;
-                return (
-                  <button
-                    key={opt.label}
-                    type="button"
-                    disabled={Boolean(result)}
-                    onClick={() =>
-                      setAnswers((prev) => ({ ...prev, [q.id]: opt.label }))
-                    }
-                    className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left text-base transition-colors ${
-                      active
-                        ? "border-primary bg-primary/10 font-medium"
-                        : "border-border bg-card hover:border-primary/40"
-                    }`}
-                  >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-xs font-bold text-secondary-foreground">
-                      {opt.label}
-                    </span>
-                    <span>{opt.text}</span>
-                  </button>
-                );
-              })}
-            </CardContent>
-          </Card>
-        ))}
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="divide-y divide-border border-y border-border">
+          {questions.map((q, idx) => (
+            <div key={q.id} className="space-y-3 py-6">
+              <p className="text-base leading-7 font-medium text-foreground">
+                <span className="mr-2 font-mono text-xs text-muted-foreground">
+                  {idx + 1}.
+                </span>
+                {q.stem}
+              </p>
+              <div className="space-y-1.5 pl-5">
+                {q.options.map((opt) => {
+                  const active = answers[q.id] === opt.label;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      disabled={Boolean(result)}
+                      onClick={() =>
+                        setAnswers((prev) => ({ ...prev, [q.id]: opt.label }))
+                      }
+                      className={`flex w-full items-baseline gap-3 rounded-md px-3 py-2 text-left text-base transition-colors ${
+                        active
+                          ? "bg-muted font-medium text-foreground ring-1 ring-foreground/20"
+                          : "hover:bg-muted/50"
+                      }`}
+                    >
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                        {opt.label}.
+                      </span>
+                      <span>{opt.text}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
 
         {!result && (
           <Button
             type="submit"
             size="lg"
             disabled={isPending}
-            className="h-11 w-full gap-2 text-base font-semibold"
+            className="h-10 px-5 text-sm font-medium"
           >
-            {isPending ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                <span>Menilai di server...</span>
-              </>
-            ) : (
-              <>
-                <Send className="size-4" />
-                <span>Kirim Evaluasi Akhir</span>
-              </>
-            )}
+            {isPending ? "Menilai..." : "Kirim Evaluasi Akhir"}
           </Button>
         )}
       </form>

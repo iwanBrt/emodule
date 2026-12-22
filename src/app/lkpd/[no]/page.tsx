@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileSpreadsheet } from "lucide-react";
 import { LkpdForm } from "@/components/activities/lkpd-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { TanyaChemWidget } from "@/components/tutor/tanya-chem-widget";
@@ -11,9 +10,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const LKPD_TITLES: Record<1 | 2 | 3, string> = {
-  1: "LKPD 1: Konsep Dasar Kesetimbangan (TODO-KONTEN)",
-  2: "LKPD 2: Menghitung Tetapan Kesetimbangan (Kc dan Kp)",
-  3: "LKPD 3: Pergeseran Kesetimbangan & Le Chatelier (TODO-KONTEN)",
+  1: "LKPD 1 — Konsep Dasar Kesetimbangan",
+  2: "LKPD 2 — Menghitung Tetapan Kesetimbangan (Kc dan Kp)",
+  3: "LKPD 3 — Pergeseran Kesetimbangan & Le Chatelier",
 };
 
 export async function generateMetadata({
@@ -70,33 +69,34 @@ async function LkpdContent({
 
   return (
     <AppShell user={user} activeSection="lkpd">
-      <div className="space-y-6">
-        <nav aria-label="Pilih LKPD" className="flex gap-2 overflow-x-auto pb-1">
+      <div className="max-w-3xl space-y-8">
+        <nav
+          aria-label="Pilih LKPD"
+          className="flex gap-5 overflow-x-auto border-b border-border"
+        >
           {([1, 2, 3] as const).map((num) => (
             <Link
               key={num}
               href={`/lkpd/${num}`}
-              className={`shrink-0 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+              className={`-mb-px shrink-0 border-b-2 py-2.5 text-xs transition-colors sm:text-sm ${
                 num === lkpdNo
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground/80 hover:border-primary/40"
+                  ? "border-foreground font-semibold text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               LKPD {num}
-              {num === 2 ? " (Kc & Kp)" : " (TODO-KONTEN)"}
             </Link>
           ))}
         </nav>
 
-        <section className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <FileSpreadsheet className="size-3.5" />
-            <span>Lembar Kerja Peserta Didik</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <header className="space-y-1.5">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Lembar Kerja Peserta Didik
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {LKPD_TITLES[lkpdNo]}
           </h1>
-        </section>
+        </header>
 
         <TanyaChemWidget pageContext={LKPD_TITLES[lkpdNo]} />
 
@@ -121,7 +121,7 @@ export default function LkpdPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat LKPD...
         </div>
       }

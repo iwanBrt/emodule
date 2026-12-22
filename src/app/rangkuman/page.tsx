@@ -1,11 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Layers } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProgressToggle } from "@/components/progress/progress-toggle";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSessionUser } from "@/lib/auth/session";
 import { getUserProgressSlugs } from "@/lib/progress/actions";
 
@@ -30,55 +28,41 @@ async function RangkumanContent() {
 
   return (
     <AppShell user={user} activeSection="rangkuman">
-      <div className="space-y-6">
-        <section className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <Layers className="size-3.5" />
-            <span>Penutup Materi</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Rangkuman Kesetimbangan Kimia
+      <div className="max-w-3xl space-y-8">
+        <header className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Rangkuman
           </h1>
-        </section>
+          <p className="text-base text-muted-foreground">
+            Tujuh poin inti materi Kesetimbangan Kimia.
+          </p>
+        </header>
 
-        <Card className="border border-border/80">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold">
-              7 Poin Penting
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {SUMMARY_POINTS.map((point, index) => (
-              <div
-                key={point}
-                className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/25 p-3.5"
-              >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                  {index + 1}
-                </span>
-                <p className="text-base leading-relaxed text-foreground">
-                  {point}
-                </p>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <ol className="divide-y divide-border border-y border-border">
+          {SUMMARY_POINTS.map((point, index) => (
+            <li key={point} className="flex items-baseline gap-4 py-4">
+              <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                0{index + 1}
+              </span>
+              <p className="text-base leading-7 text-foreground">{point}</p>
+            </li>
+          ))}
+        </ol>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
           <ProgressToggle
             itemSlug="rangkuman"
             initialCompleted={isCompleted}
             revalidateTarget="/rangkuman"
-            label="Tandai rangkuman sudah dibaca"
+            label="Tandai rangkuman selesai"
           />
           <Button
             render={<Link href="/refleksi" />}
+            variant="outline"
             size="lg"
-            className="h-11 gap-2 px-4"
+            className="h-10 px-4 text-sm font-medium"
           >
-            <CheckCircle2 className="size-4" />
-            <span>Lanjut ke Refleksi Siswa</span>
-            <ArrowRight className="size-4" />
+            Lanjut ke Refleksi Siswa
           </Button>
         </div>
       </div>
@@ -90,7 +74,7 @@ export default function RangkumanPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat rangkuman...
         </div>
       }

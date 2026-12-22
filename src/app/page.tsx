@@ -1,105 +1,84 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  ClipboardCheck,
-  ClipboardList,
-  Compass,
-  FileSpreadsheet,
-  FlaskConical,
-  Layers,
-  ListChecks,
-  MessageSquareQuote,
-  Network,
-  Target,
-} from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { requireSessionUser } from "@/lib/auth/session";
 import { PROGRESS_SLUGS, SUBMATERI_LIST } from "@/lib/content/curriculum";
 import { getUserProgressSlugs } from "@/lib/progress/actions";
 
-const MENU_MODULES = [
+const MODULE_FLOW = [
   {
+    step: "01",
     href: "/tes/pretest",
-    title: "1. Pretest",
-    description: "Tes awal sebelum mempelajari e-modul (dibuka oleh guru/admin).",
-    icon: ClipboardCheck,
+    title: "Pretest",
+    description: "Tes awal sebelum mempelajari materi (saat dibuka guru).",
   },
   {
+    step: "02",
     href: "/petunjuk",
-    title: "2. Petunjuk Penggunaan",
-    description: "Fungsi setiap menu dan alur belajar e-modul.",
-    icon: Compass,
+    title: "Petunjuk Penggunaan",
+    description: "Fungsi setiap menu dan urutan belajar.",
   },
   {
+    step: "03",
     href: "/tujuan",
-    title: "3. Capaian & Tujuan Pembelajaran",
+    title: "Capaian & Tujuan Pembelajaran",
     description: "CP Fase F, TP 11.4, dan indikator 11.4.1–11.4.5.",
-    icon: Target,
   },
   {
+    step: "04",
     href: "/peta-konsep",
-    title: "4. Peta Konsep",
-    description: "Diagram hubungan antarkonsep kesetimbangan kimia.",
-    icon: Network,
+    title: "Peta Konsep",
+    description: "Hubungan antarkonsep kesetimbangan kimia.",
   },
   {
+    step: "05",
     href: "/materi/konsep-dasar",
-    title: "5. Materi Pembelajaran (4 Submateri)",
-    description: "Konsep dasar, Kc, Kp, dan pergeseran kesetimbangan + Tanya CHEM.",
-    icon: BookOpen,
+    title: "Materi Pembelajaran",
+    description: "4 submateri berurutan dilengkapi Tanya CHEM.",
   },
   {
+    step: "06",
     href: "/lkpd/2",
-    title: "6. LKPD (1–3)",
-    description: "Lembar kerja pemecahan masalah kelompok tersimpan otomatis.",
-    icon: FileSpreadsheet,
+    title: "LKPD Kelompok",
+    description: "Lembar kerja pemecahan masalah tersimpan ke akun.",
   },
   {
+    step: "07",
     href: "/latihan/konsep-dasar",
-    title: "7. Latihan per Submateri",
-    description: "Soal uraian singkat/hitungan dengan pembahasan + Tanya CHEM.",
-    icon: ListChecks,
+    title: "Latihan Submateri",
+    description: "Soal latihan penguat pemahaman tiap submateri.",
   },
   {
+    step: "08",
     href: "/kuis",
-    title: "8. Kuis Interaktif",
-    description: "Pilihan ganda & benar/salah dengan umpan balik, skor, dan efek suara.",
-    icon: FlaskConical,
+    title: "Kuis Interaktif",
+    description: "Umpan balik langsung, skor, dan pengaturan suara.",
   },
   {
+    step: "09",
     href: "/evaluasi",
-    title: "9. Evaluasi Akhir",
-    description: "Uji pemahaman akhir dengan skor otomatis setelah dikirim.",
-    icon: ClipboardList,
+    title: "Evaluasi Akhir",
+    description: "Uji penguasaan materi dengan skor akhir.",
   },
   {
+    step: "10",
     href: "/rangkuman",
-    title: "10. Rangkuman & Refleksi",
-    description: "7 poin penting materi dan 4 pertanyaan refleksi belajar.",
-    icon: Layers,
+    title: "Rangkuman & Refleksi",
+    description: "7 poin inti materi dan 4 pertanyaan refleksi diri.",
   },
   {
+    step: "11",
     href: "/tes/posttest",
-    title: "11. Posttest",
-    description: "Tes akhir penelitian setelah menyelesaikan seluruh kegiatan.",
-    icon: ClipboardCheck,
+    title: "Posttest",
+    description: "Tes akhir penelitian setelah seluruh kegiatan selesai.",
   },
   {
+    step: "12",
     href: "/angket",
-    title: "12. Angket Respons Siswa",
-    description: "Berikan tanggapan terhadap tampilan, materi, dan Tanya CHEM.",
-    icon: MessageSquareQuote,
+    title: "Angket Respons Siswa",
+    description: "Tanggapan terhadap tampilan, materi, dan Tanya CHEM.",
   },
 ] as const;
 
@@ -116,204 +95,176 @@ async function BerandaContent() {
 
   return (
     <AppShell user={user} activeSection="beranda">
-      <div className="space-y-6">
-        {/* Sampul E-Modul */}
-        <section className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-secondary/40 p-5 shadow-xs sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-              <FlaskConical className="size-3.5" />
-              <span>Kimia Kelas XI SMA • Fase F</span>
-            </span>
-            <span className="text-xs font-medium text-muted-foreground">
-              TA 2026/2027 • SMA Negeri 2 Percut Sei Tuan
-            </span>
-          </div>
-
-          <div className="mt-4 space-y-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <div className="space-y-12">
+        {/* Sampul & Pengantar */}
+        <section className="space-y-5">
+          <div className="space-y-2">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Kimia Kelas XI SMA · Kurikulum Merdeka · Fase F
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               E-Modul Kesetimbangan Kimia
             </h1>
-            <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
-              Bahan ajar digital interaktif terintegrasi{" "}
-              <strong className="text-foreground">Tanya CHEM</strong> untuk
-              membantu peserta didik memahami konsep kesetimbangan dinamis,
-              menentukan nilai tetapan kesetimbangan (K<sub>c</sub> dan K
-              <sub>p</sub>), serta menganalisis pergeseran kesetimbangan dan
-              penerapannya dalam industri.
-            </p>
           </div>
 
-          {/* Progres belajar */}
-          <div className="mt-5 rounded-xl border border-border/80 bg-card/95 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-foreground">
-                Progres Belajar Anda ({completedCount}/{PROGRESS_SLUGS.length}{" "}
-                bagian)
-              </p>
-              <span className="text-sm font-bold text-primary">
-                {progressPercent}%
-              </span>
-            </div>
-            <Progress value={progressPercent} className="mt-2 h-2.5" />
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button
-                render={<Link href="/materi/konsep-dasar" />}
-                size="sm"
-                className="h-9 gap-1.5 px-3.5"
-              >
-                <span>Mulai Belajar Materi</span>
-                <ArrowRight className="size-4" />
-              </Button>
-              <Button
-                render={<Link href="/petunjuk" />}
-                variant="outline"
-                size="sm"
-                className="h-9 px-3.5"
-              >
-                Baca Petunjuk
-              </Button>
-              {user.role === "admin" && (
-                <Button
-                  render={<Link href="/admin" />}
-                  variant="secondary"
-                  size="sm"
-                  className="h-9 px-3.5"
-                >
-                  Panel Admin
-                </Button>
-              )}
-              {(user.role === "validator" || user.role === "admin") && (
-                <Button
-                  render={<Link href="/validasi" />}
-                  variant="secondary"
-                  size="sm"
-                  className="h-9 px-3.5"
-                >
-                  Lembar Validasi
-                </Button>
-              )}
-            </div>
-          </div>
+          <p className="max-w-2xl text-base leading-7 text-muted-foreground">
+            Bahan ajar digital untuk mempelajari kesetimbangan dinamis,
+            penentuan tetapan kesetimbangan konsentrasi (K<sub>c</sub>) dan
+            tekanan (K<sub>p</sub>), serta pergeseran kesetimbangan (asas Le
+            Chatelier) dan penerapannya dalam industri, disertai fitur
+            pendamping belajar <strong className="text-foreground">Tanya CHEM</strong>.
+          </p>
 
-          <div className="mt-4 grid gap-3 rounded-xl border border-border/70 bg-card/80 p-4 text-sm sm:grid-cols-3">
+          <dl className="grid gap-4 border-y border-border py-4 text-sm sm:grid-cols-3">
             <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Pengembang
-              </p>
-              <p className="font-semibold text-foreground">
+              <dt className="text-xs text-muted-foreground">Pengembang</dt>
+              <dd className="mt-0.5 font-medium text-foreground">
                 Elisabet Magdalena Manurung
-              </p>
-              <p className="text-xs text-muted-foreground">
+              </dd>
+              <dd className="text-xs text-muted-foreground">
                 Pendidikan Kimia, Unimed
-              </p>
+              </dd>
             </div>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Model Pembelajaran
-              </p>
-              <p className="font-semibold text-foreground">
-                Problem Based Learning (PBL)
-              </p>
-              <p className="text-xs text-muted-foreground">
-                6 JP (3 × 90 menit)
-              </p>
+              <dt className="text-xs text-muted-foreground">Sekolah &amp; Model</dt>
+              <dd className="mt-0.5 font-medium text-foreground">
+                SMA Negeri 2 Percut Sei Tuan
+              </dd>
+              <dd className="text-xs text-muted-foreground">
+                Problem Based Learning · 6 JP
+              </dd>
             </div>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Akun Aktif
-              </p>
-              <p className="font-semibold text-foreground">
-                {user.code}
-                {user.className ? ` (${user.className})` : ""}
-              </p>
-              <p className="inline-flex items-center gap-1 text-xs text-primary">
-                <CheckCircle2 className="size-3.5" />
-                <span>Sesi terproteksi RLS</span>
-              </p>
+              <dt className="text-xs text-muted-foreground">
+                Progres ({completedCount}/{PROGRESS_SLUGS.length})
+              </dt>
+              <dd className="mt-1.5 flex items-center gap-3">
+                <Progress value={progressPercent} className="h-1.5 flex-1" />
+                <span className="font-mono text-xs font-medium text-foreground">
+                  {progressPercent}%
+                </span>
+              </dd>
             </div>
+          </dl>
+
+          <div className="flex flex-wrap gap-2.5">
+            <Button
+              render={<Link href="/materi/konsep-dasar" />}
+              size="lg"
+              className="h-10 px-4 text-sm font-medium"
+            >
+              Mulai Belajar Materi
+            </Button>
+            <Button
+              render={<Link href="/petunjuk" />}
+              variant="outline"
+              size="lg"
+              className="h-10 px-4 text-sm font-medium"
+            >
+              Petunjuk Penggunaan
+            </Button>
+            {user.role === "admin" && (
+              <Button
+                render={<Link href="/admin" />}
+                variant="secondary"
+                size="lg"
+                className="h-10 px-4 text-sm font-medium"
+              >
+                Panel Admin
+              </Button>
+            )}
+            {(user.role === "validator" || user.role === "admin") && (
+              <Button
+                render={<Link href="/validasi" />}
+                variant="secondary"
+                size="lg"
+                className="h-10 px-4 text-sm font-medium"
+              >
+                Lembar Validasi
+              </Button>
+            )}
           </div>
         </section>
 
-        {/* Akses cepat 4 Submateri */}
+        {/* Daftar 4 Submateri */}
         <section className="space-y-3" aria-labelledby="submateri-heading">
           <h2
             id="submateri-heading"
-            className="text-lg font-semibold tracking-tight text-foreground"
+            className="text-base font-semibold tracking-tight text-foreground"
           >
-            4 Submateri Kesetimbangan Kimia
+            Submateri Pembelajaran
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="divide-y divide-border border-y border-border">
             {SUBMATERI_LIST.map((sub) => {
               const done = completedSet.has(`materi:${sub.slug}`);
               return (
                 <Link
                   key={sub.slug}
                   href={`/materi/${sub.slug}`}
-                  className="group block"
+                  className="group flex flex-col justify-between gap-2 py-4 transition-colors sm:flex-row sm:items-baseline sm:gap-6"
                 >
-                  <Card className="h-full border border-border/80 transition-colors group-hover:border-primary/50 group-hover:bg-secondary/20">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
-                          Submateri {sub.order} • Indikator {sub.indicator}
-                        </span>
-                        {done && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                            <CheckCircle2 className="size-3.5" />
-                            <span>Selesai</span>
-                          </span>
-                        )}
-                      </div>
-                      <CardTitle className="pt-1.5 text-base font-semibold group-hover:text-primary">
+                  <div className="flex items-baseline gap-3.5">
+                    <span className="font-mono text-xs text-muted-foreground">
+                      0{sub.order}
+                    </span>
+                    <div>
+                      <p className="text-base font-medium text-foreground group-hover:text-primary group-hover:underline">
                         {sub.title}
-                      </CardTitle>
-                      <CardDescription className="text-sm leading-relaxed">
+                      </p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">
                         {sub.summary}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="shrink-0 pl-7 text-xs sm:pl-0 sm:text-right">
+                    {done ? (
+                      <span className="font-medium text-primary">Selesai</span>
+                    ) : (
+                      <span className="text-muted-foreground">
+                        Indikator {sub.indicator}
+                      </span>
+                    )}
+                  </div>
                 </Link>
               );
             })}
           </div>
         </section>
 
-        {/* Peta Menu Alur Belajar */}
+        {/* Daftar Isi & Alur E-Modul */}
         <section className="space-y-3" aria-labelledby="menu-modul-heading">
-          <div>
+          <div className="flex items-baseline justify-between gap-2">
             <h2
               id="menu-modul-heading"
-              className="text-lg font-semibold tracking-tight text-foreground"
+              className="text-base font-semibold tracking-tight text-foreground"
             >
-              Alur &amp; Menu E-Modul
+              Daftar Isi &amp; Alur Kegiatan
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Ikuti urutan menu berikut agar pembelajaran dan pengumpulan data
-              berjalan runtut.
-            </p>
+            <span className="text-xs text-muted-foreground">
+              12 tahapan berurutan
+            </span>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {MENU_MODULES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link key={item.title} href={item.href} className="group block">
-                  <Card className="h-full border border-border/80 transition-colors group-hover:border-primary/50 group-hover:bg-secondary/20">
-                    <CardHeader className="pb-3">
-                      <span className="flex size-9 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-                        <Icon className="size-4" />
-                      </span>
-                      <CardTitle className="pt-2 text-base font-semibold group-hover:text-primary">
-                        {item.title}
-                      </CardTitle>
-                      <CardDescription className="text-sm leading-relaxed">
-                        {item.description}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                </Link>
-              );
-            })}
+          <div className="divide-y divide-border border-y border-border">
+            {MODULE_FLOW.map((item) => (
+              <Link
+                key={item.step}
+                href={item.href}
+                className="group flex flex-col justify-between gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-6"
+              >
+                <div className="flex items-baseline gap-3.5">
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {item.step}
+                  </span>
+                  <span className="text-sm font-medium text-foreground group-hover:text-primary group-hover:underline sm:text-base">
+                    {item.title}
+                  </span>
+                </div>
+                <p className="pl-7 text-sm text-muted-foreground sm:pl-0 sm:text-right">
+                  {item.description}
+                </p>
+              </Link>
+            ))}
           </div>
         </section>
       </div>
@@ -325,8 +276,8 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
-          Memuat beranda e-modul...
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
+          Memuat beranda...
         </div>
       }
     >

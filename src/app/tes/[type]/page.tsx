@@ -2,17 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ClipboardCheck, Lock } from "lucide-react";
 import { TestRunner } from "@/components/instruments/test-runner";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { requireSessionUser } from "@/lib/auth/session";
 import { loadTestSession, type TestType } from "@/lib/instruments/actions";
 
@@ -52,73 +44,58 @@ async function TesContent({
 
   return (
     <AppShell user={user} activeSection="tes" hideModuleNav={isActivelyTaking}>
-      <div className="space-y-6">
-        <section className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <ClipboardCheck className="size-3.5" />
-            <span>Tes Penelitian • Tanpa Tanya CHEM</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <div className="max-w-3xl space-y-8">
+        <header className="space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Tes Penelitian · Mandiri
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {label}
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
-            Kerjakan secara mandiri. Jawaban tersimpan otomatis dan pengiriman
-            hanya dapat dilakukan satu kali.
+            Jawaban tersimpan otomatis. Pengiriman hanya dapat dilakukan satu
+            kali dan fitur Tanya CHEM dinonaktifkan selama tes.
           </p>
-        </section>
+        </header>
 
         {session.status === "not_configured" && (
-          <Card className="border border-amber-300/70 bg-amber-50">
-            <CardContent className="pt-4 text-sm text-amber-950">
-              Supabase belum dikonfigurasi di <code>.env.local</code>.
-            </CardContent>
-          </Card>
+          <p className="border-l-2 border-amber-500 pl-3.5 text-sm text-amber-900">
+            Supabase belum dikonfigurasi di file <code>.env</code>.
+          </p>
         )}
 
         {(session.status === "closed" || session.status === "empty") && (
-          <Card className="border border-border/80 text-center">
-            <CardHeader className="items-center space-y-2">
-              <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                <Lock className="size-6" />
-              </span>
-              <CardTitle className="text-xl font-semibold">
-                {label} Belum Dibuka
-              </CardTitle>
-              <CardDescription className="max-w-md text-base">
-                {session.status === "empty"
-                  ? "Soal untuk set tes ini belum dipilih oleh peneliti/guru."
-                  : "Tes ini hanya dapat diakses saat dibuka oleh guru/peneliti melalui Panel Admin."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button render={<Link href="/" />} variant="outline" size="lg">
-                Kembali ke Beranda
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="space-y-4 border-y border-border py-8">
+            <h2 className="text-lg font-semibold text-foreground">
+              {label} Belum Dibuka
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {session.status === "empty"
+                ? "Daftar soal untuk set tes ini belum ditetapkan oleh peneliti/guru."
+                : "Tes ini hanya dapat dikerjakan saat dibuka oleh guru/peneliti melalui Panel Admin."}
+            </p>
+            <Button render={<Link href="/" />} variant="outline" size="lg">
+              Kembali ke Beranda
+            </Button>
+          </div>
         )}
 
         {session.status === "submitted" && (
-          <Card className="border border-primary/25 bg-primary/5 text-center">
-            <CardHeader className="items-center space-y-2">
-              <CheckCircle2 className="size-10 text-primary" />
-              <CardTitle className="text-xl font-bold">
-                Anda Sudah Mengirim {label}
-              </CardTitle>
-              <CardDescription className="text-base text-foreground/85">
-                Dikirim pada:{" "}
-                {session.submittedAt
-                  ? new Date(session.submittedAt).toLocaleString("id-ID")
-                  : "-"}
-                . Pengiriman ulang tidak diizinkan.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button render={<Link href="/" />} size="lg">
-                Kembali ke Beranda
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="space-y-4 border-y border-border py-8">
+            <h2 className="text-lg font-semibold text-foreground">
+              Jawaban {label} Sudah Dikirim
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Waktu kirim:{" "}
+              {session.submittedAt
+                ? new Date(session.submittedAt).toLocaleString("id-ID")
+                : "-"}
+              . Pengiriman ulang tidak diizinkan.
+            </p>
+            <Button render={<Link href="/" />} variant="outline" size="lg">
+              Kembali ke Beranda
+            </Button>
+          </div>
         )}
 
         {session.status === "active" &&
@@ -147,7 +124,7 @@ export default function TesPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat halaman tes...
         </div>
       }

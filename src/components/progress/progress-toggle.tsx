@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Circle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { toggleProgressAction } from "@/lib/progress/actions";
@@ -17,7 +16,7 @@ export function ProgressToggle({
   itemSlug,
   initialCompleted,
   revalidateTarget,
-  label = "Tandai bagian ini selesai dipelajari",
+  label = "Tandai selesai dipelajari",
 }: ProgressToggleProps) {
   const [completed, setCompleted] = useState(initialCompleted);
   const [isPending, startTransition] = useTransition();
@@ -37,9 +36,7 @@ export function ProgressToggle({
         return;
       }
       toast.success(
-        nextValue
-          ? "Progres belajar disimpan sebagai selesai."
-          : "Status selesai dibatalkan."
+        nextValue ? "Bagian ditandai selesai." : "Status selesai dibatalkan."
       );
     });
   };
@@ -51,16 +48,13 @@ export function ProgressToggle({
       size="lg"
       disabled={isPending}
       onClick={handleToggle}
-      className="h-11 gap-2 px-4 text-sm font-medium sm:text-base"
+      className="h-10 px-4 text-sm font-medium"
     >
-      {isPending ? (
-        <Loader2 className="size-4 animate-spin" />
-      ) : completed ? (
-        <CheckCircle2 className="size-4 text-primary" />
-      ) : (
-        <Circle className="size-4" />
-      )}
-      <span>{completed ? "Sudah Dipelajari" : label}</span>
+      {isPending
+        ? "Menyimpan..."
+        : completed
+          ? "Selesai Dipelajari ✓"
+          : label}
     </Button>
   );
 }

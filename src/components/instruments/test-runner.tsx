@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { CheckCircle2, Clock, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   autosaveTestAnswerAction,
   submitTestAttemptAction,
@@ -94,25 +92,21 @@ export function TestRunner({
         return;
       }
       setSubmitted(true);
-      toast.success("Jawaban tes berhasil dikirim dan dikunci.");
+      toast.success("Jawaban tes dikirim dan dikunci.");
     });
   };
 
   if (submitted) {
     return (
-      <Card className="border border-primary/25 bg-primary/5 text-center">
-        <CardHeader className="items-center space-y-2">
-          <CheckCircle2 className="size-10 text-primary" />
-          <CardTitle className="text-xl font-bold">
-            {testLabel} Telah Dikirim
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="text-base text-muted-foreground">
-          Terima kasih. Jawaban Anda telah tersimpan di server. Sesuai aturan
-          tes penelitian, pengiriman hanya dapat dilakukan satu kali tanpa
-          menampilkan kunci jawaban.
-        </CardContent>
-      </Card>
+      <div className="space-y-2 border-y border-border py-8">
+        <h2 className="text-lg font-semibold text-foreground">
+          {testLabel} Telah Dikirim
+        </h2>
+        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Terima kasih. Jawaban Anda telah tersimpan di server. Pengiriman hanya
+          dapat dilakukan satu kali tanpa menampilkan kunci jawaban.
+        </p>
+      </div>
     );
   }
 
@@ -124,45 +118,38 @@ export function TestRunner({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Status bar */}
-      <div className="sticky top-[62px] z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card/95 p-3 shadow-xs backdrop-blur">
-        <p className="text-sm font-semibold text-foreground">
-          Terjawab: {answeredCount} / {questions.length} soal{" "}
-          {savingId ? (
-            <span className="text-xs font-normal text-muted-foreground">
-              (menyimpan...)
-            </span>
-          ) : (
-            <span className="text-xs font-normal text-primary">
-              (tersimpan otomatis)
-            </span>
-          )}
-        </p>
+    <div className="space-y-6">
+      <div className="sticky top-[53px] z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/95 py-3 text-sm backdrop-blur">
+        <span className="text-foreground">
+          Terjawab{" "}
+          <strong className="font-mono">
+            {answeredCount}/{questions.length}
+          </strong>{" "}
+          <span className="text-xs text-muted-foreground">
+            ({savingId ? "menyimpan..." : "tersimpan otomatis"})
+          </span>
+        </span>
         {remainingSec !== null && (
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-bold ${
-              remainingSec <= 300
-                ? "bg-destructive/15 text-destructive"
-                : "bg-secondary text-secondary-foreground"
+            className={`font-mono text-xs font-semibold ${
+              remainingSec <= 300 ? "text-destructive" : "text-foreground"
             }`}
           >
-            <Clock className="size-3.5" />
-            <span>Sisa waktu {formatTime(remainingSec)}</span>
+            Sisa waktu {formatTime(remainingSec)}
           </span>
         )}
       </div>
 
-      {/* Daftar soal tanpa kunci & tanpa Tanya CHEM */}
-      <div className="space-y-4">
+      <div className="divide-y divide-border border-b border-border">
         {questions.map((q, idx) => (
-          <Card key={q.id} className="border border-border/80">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base leading-relaxed font-medium">
-                {idx + 1}. {q.stem}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
+          <div key={q.id} className="space-y-3 py-6">
+            <p className="text-base leading-7 font-medium text-foreground">
+              <span className="mr-2 font-mono text-xs text-muted-foreground">
+                {idx + 1}.
+              </span>
+              {q.stem}
+            </p>
+            <div className="space-y-1.5 pl-5">
               {q.options.map((opt) => {
                 const selected = choices[q.id] === opt.label;
                 return (
@@ -170,43 +157,35 @@ export function TestRunner({
                     key={opt.label}
                     type="button"
                     onClick={() => handleSelect(q.id, opt.label)}
-                    className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-base transition-colors ${
+                    className={`flex w-full items-baseline gap-3 rounded-md px-3 py-2 text-left text-base transition-colors ${
                       selected
-                        ? "border-primary bg-primary/10 font-medium text-foreground"
-                        : "border-border bg-card hover:border-primary/40"
+                        ? "bg-muted font-medium text-foreground ring-1 ring-foreground/20"
+                        : "hover:bg-muted/50"
                     }`}
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-xs font-bold text-secondary-foreground">
-                      {opt.label}
+                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                      {opt.label}.
                     </span>
                     <span className="leading-relaxed">{opt.text}</span>
                   </button>
                 );
               })}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ))}
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-4">
+      <div className="flex justify-end">
         <Button
           type="button"
           size="lg"
           disabled={isPending}
           onClick={handleSubmit}
-          className="h-11 w-full gap-2 text-base font-semibold"
+          className="h-10 px-5 text-sm font-medium"
         >
-          {isPending ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              <span>Mengirim jawaban...</span>
-            </>
-          ) : (
-            <>
-              <Send className="size-4" />
-              <span>Kirim Jawaban {testLabel} (Satu Kali Kirim)</span>
-            </>
-          )}
+          {isPending
+            ? "Mengirim..."
+            : `Kirim Jawaban ${testLabel} (Satu Kali Kirim)`}
         </Button>
       </div>
     </div>

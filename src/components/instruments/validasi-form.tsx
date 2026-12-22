@@ -1,16 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Info, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,11 +12,11 @@ import {
   VALIDASI_MEDIA_ITEMS,
 } from "@/lib/instruments/items";
 
-const SCALE_OPTIONS = [
-  { value: 4, label: "4 — Sangat Baik" },
-  { value: 3, label: "3 — Baik" },
-  { value: 2, label: "2 — Kurang Baik" },
-  { value: 1, label: "1 — Tidak Baik" },
+const SCALE_VALUES = [
+  { value: 4, title: "Sangat Baik" },
+  { value: 3, title: "Baik" },
+  { value: 2, title: "Kurang Baik" },
+  { value: 1, title: "Tidak Baik" },
 ] as const;
 
 interface ValidasiFormProps {
@@ -92,25 +84,20 @@ export function ValidasiForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-300/70 bg-amber-50 p-3.5 text-sm text-amber-950">
-        <Info className="mt-0.5 size-4 shrink-0 text-amber-700" />
-        <p className="leading-relaxed">
-          <strong>TODO-KONTEN:</strong> Sebelum validasi resmi, pastikan redaksi
-          butir di{" "}
-          <code className="font-mono text-xs">src/lib/instruments/items.ts</code>{" "}
-          sudah disalin persis dari Lampiran 5–6 proposal.
-        </p>
-      </div>
+    <form onSubmit={handleSubmit} className="space-y-8">
+      <p className="border-l-2 border-amber-500 pl-3.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+        <strong className="text-foreground">TODO-KONTEN:</strong> Sebelum
+        validasi resmi, pastikan redaksi butir pada{" "}
+        <code className="font-mono text-xs">src/lib/instruments/items.ts</code>{" "}
+        disalin persis dari Lampiran 5–6 proposal.
+      </p>
 
       {/* Identitas Validator */}
-      <Card className="border border-border/80">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">
-            Identitas Validator ({type === "materi" ? "Ahli Materi" : "Ahli Media"})
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
+      <section className="space-y-4 border-b border-border pb-6">
+        <h2 className="text-base font-semibold text-foreground">
+          Identitas Validator ({type === "materi" ? "Ahli Materi" : "Ahli Media"})
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="val-name">Nama Lengkap &amp; Gelar</Label>
             <Input
@@ -119,7 +106,7 @@ export function ValidasiForm({
               onChange={(e) => setValidatorName(e.target.value)}
               placeholder="Nama validator"
               required
-              className="h-11 text-base"
+              className="h-10 text-base"
             />
           </div>
           <div className="space-y-1.5">
@@ -129,7 +116,7 @@ export function ValidasiForm({
               value={validatorNip}
               onChange={(e) => setValidatorNip(e.target.value)}
               placeholder="NIP / NIDN"
-              className="h-11 text-base"
+              className="h-10 text-base"
             />
           </div>
           <div className="space-y-1.5">
@@ -139,127 +126,125 @@ export function ValidasiForm({
               type="date"
               value={validatedAt}
               onChange={(e) => setValidatedAt(e.target.value)}
-              className="h-11 text-base"
+              className="h-10 text-base"
             />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Daftar Butir */}
-      <div className="space-y-3">
-        {items.map((item) => (
-          <Card key={item.no} className="border border-border/80">
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-semibold uppercase tracking-wide text-primary">
-                Butir {item.no} • {item.aspect}
-              </CardDescription>
-              <CardTitle className="text-base leading-relaxed font-medium">
-                {item.statement}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {SCALE_OPTIONS.map((opt) => {
+      <section className="space-y-2">
+        <p className="text-xs text-muted-foreground">
+          Skala penilaian: <strong>4</strong> = Sangat Baik ·{" "}
+          <strong>3</strong> = Baik · <strong>2</strong> = Kurang Baik ·{" "}
+          <strong>1</strong> = Tidak Baik.
+        </p>
+
+        <div className="divide-y divide-border border-y border-border">
+          {items.map((item) => (
+            <div
+              key={item.no}
+              className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center sm:gap-6"
+            >
+              <div className="space-y-0.5">
+                <p className="text-xs text-muted-foreground">{item.aspect}</p>
+                <p className="text-sm leading-relaxed text-foreground sm:text-base">
+                  <span className="mr-2 font-mono text-xs text-muted-foreground">
+                    {item.no}.
+                  </span>
+                  {item.statement}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 gap-1.5">
+                {SCALE_VALUES.map((opt) => {
                   const active = scores[item.no] === opt.value;
                   return (
                     <button
                       key={opt.value}
                       type="button"
+                      title={opt.title}
                       onClick={() =>
                         setScores((prev) => ({ ...prev, [item.no]: opt.value }))
                       }
-                      className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm ${
+                      className={`h-9 w-10 rounded-md border font-mono text-xs font-medium transition-colors ${
                         active
                           ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-card hover:border-primary/40"
+                          : "border-border bg-background text-foreground hover:bg-muted"
                       }`}
                     >
-                      {opt.label}
+                      {opt.value}
                     </button>
                   );
                 })}
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Kesimpulan & Komentar */}
-      <Card className="border border-border/80">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold">
-            Kesimpulan &amp; Komentar / Saran Revisi
-          </CardTitle>
-          <CardDescription>
-            Skor sementara: {totalScore} / {maxScore} ({pct}%)
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-2 sm:grid-cols-3">
-            {(
-              [
-                { value: "tanpa_revisi", label: "Layak tanpa revisi" },
-                { value: "revisi", label: "Layak dengan revisi" },
-                { value: "belum_layak", label: "Belum layak" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setVerdict(opt.value)}
-                className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors ${
-                  verdict === opt.value
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card hover:border-primary/40"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="val-comment">Komentar &amp; Saran Perbaikan</Label>
-            <Textarea
-              id="val-comment"
-              rows={4}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Tuliskan catatan, koreksi konsep/media, atau saran revisi..."
-              className="text-base"
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CheckCircle2 className="size-4 text-primary" />
-          <span>
-            Terisi {Object.keys(scores).length} dari {items.length} butir
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-base font-semibold text-foreground">
+            Kesimpulan &amp; Komentar
+          </h2>
+          <span className="font-mono text-xs text-muted-foreground">
+            Skor sementara: {totalScore}/{maxScore} ({pct}%)
           </span>
-        </p>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-3">
+          {(
+            [
+              { value: "tanpa_revisi", label: "Layak tanpa revisi" },
+              { value: "revisi", label: "Layak dengan revisi" },
+              { value: "belum_layak", label: "Belum layak" },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setVerdict(opt.value)}
+              className={`h-10 rounded-md border px-3 text-sm font-medium transition-colors ${
+                verdict === opt.value
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-foreground hover:bg-muted"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="val-comment">Catatan &amp; Saran Perbaikan</Label>
+          <Textarea
+            id="val-comment"
+            rows={4}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Tuliskan catatan, koreksi konsep/media, atau saran revisi..."
+            className="text-base"
+          />
+        </div>
+      </section>
+
+      <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-xs text-muted-foreground">
+          Terisi {Object.keys(scores).length} dari {items.length} butir
+        </span>
         <Button
           type="submit"
           size="lg"
           disabled={isPending || readOnlyPreview}
-          className="h-11 gap-2 px-5 text-base font-semibold"
+          className="h-10 px-5 text-sm font-medium"
         >
-          {isPending ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              <span>Menyimpan...</span>
-            </>
-          ) : (
-            <>
-              <Save className="size-4" />
-              <span>
-                {readOnlyPreview
-                  ? "Mode Pratinjau Admin"
-                  : "Simpan Lembar Validasi"}
-              </span>
-            </>
-          )}
+          {isPending
+            ? "Menyimpan..."
+            : readOnlyPreview
+              ? "Mode Pratinjau Admin"
+              : "Simpan Lembar Validasi"}
         </Button>
       </div>
     </form>

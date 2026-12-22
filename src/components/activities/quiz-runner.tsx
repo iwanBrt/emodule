@@ -1,24 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import {
-  CheckCircle2,
-  Info,
-  Loader2,
-  RotateCcw,
-  Volume2,
-  VolumeX,
-  XCircle,
-} from "lucide-react";
+import { Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   checkQuizAnswerAction,
   type PublicQuestion,
@@ -79,27 +64,27 @@ export function QuizRunner({ questions }: QuizRunnerProps) {
 
   if (questions.length === 0) {
     return (
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3.5">
-          <p className="text-sm font-medium text-foreground">
-            Pengaturan Efek Suara Kuis
-          </p>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-3">
+          <span className="text-sm text-muted-foreground">
+            Efek suara umpan balik kuis
+          </span>
           <div className="flex items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => setSoundEnabled((v) => !v)}
-              className="h-9 gap-1.5"
+              className="h-8 gap-1.5 text-xs"
             >
               {soundEnabled ? (
                 <>
-                  <Volume2 className="size-4 text-primary" />
+                  <Volume2 className="size-3.5" />
                   <span>Suara Aktif</span>
                 </>
               ) : (
                 <>
-                  <VolumeX className="size-4 text-muted-foreground" />
+                  <VolumeX className="size-3.5" />
                   <span>Suara Mati</span>
                 </>
               )}
@@ -110,7 +95,7 @@ export function QuizRunner({ questions }: QuizRunnerProps) {
                 variant="secondary"
                 size="sm"
                 onClick={() => playFeedbackTone("correct")}
-                className="h-9"
+                className="h-8 text-xs"
               >
                 Tes Suara
               </Button>
@@ -118,30 +103,16 @@ export function QuizRunner({ questions }: QuizRunnerProps) {
           </div>
         </div>
 
-        <Card className="border border-amber-300/70 bg-amber-50">
-          <CardContent className="flex items-start gap-3 pt-4 text-sm text-amber-950">
-            <Info className="mt-0.5 size-5 shrink-0 text-amber-700" />
-            <div className="space-y-1">
-              <p className="font-semibold">
-                TODO-KONTEN: Bank soal kuis interaktif belum diisi
-              </p>
-              <p className="leading-relaxed">
-                Sesuai aturan penelitian, soal kuis tidak boleh diambil dari bank
-                soal tes penelitian (tryout/pretest/posttest) dan tidak boleh
-                dikarang tanpa verifikasi ahli. Tambahkan soal ke tabel{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">
-                  questions
-                </code>{" "}
-                dengan{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">
-                  bank = &apos;kuis&apos;
-                </code>{" "}
-                agar langsung tampil di sini dengan umpan balik, penjelasan,
-                skor, dan efek suara.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <p className="border-l-2 border-amber-500 pl-3.5 text-sm leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">
+            TODO-KONTEN: Bank soal kuis interaktif belum diisi.
+          </strong>{" "}
+          Soal kuis tidak boleh diambil dari bank soal tes penelitian
+          (tryout/pretest/posttest). Tambahkan soal ke tabel{" "}
+          <code className="font-mono text-xs">questions</code> dengan{" "}
+          <code className="font-mono text-xs">bank = &apos;kuis&apos;</code> agar
+          otomatis tampil di sini.
+        </p>
       </div>
     );
   }
@@ -201,147 +172,122 @@ export function QuizRunner({ questions }: QuizRunnerProps) {
   if (finished) {
     const score = Math.round((correctCount / questions.length) * 100);
     return (
-      <Card className="border border-primary/25 text-center">
-        <CardHeader className="space-y-2">
-          <CardTitle className="text-2xl font-bold text-primary">
-            Skor Kuis: {score}
-          </CardTitle>
-          <CardDescription className="text-base">
-            Kamu menjawab benar {correctCount} dari {questions.length} soal.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button
-            type="button"
-            size="lg"
-            onClick={handleRestart}
-            className="h-11 gap-2"
-          >
-            <RotateCcw className="size-4" />
-            <span>Ulangi Kuis</span>
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="space-y-4 border-y border-border py-8">
+        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          Hasil Kuis
+        </p>
+        <p className="text-3xl font-semibold text-foreground">Skor {score}</p>
+        <p className="text-sm text-muted-foreground">
+          Menjawab benar {correctCount} dari {questions.length} soal.
+        </p>
+        <Button type="button" onClick={handleRestart} className="h-10 px-4">
+          Ulangi Kuis
+        </Button>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3.5">
-        <p className="text-sm font-semibold text-foreground">
-          Soal {currentIndex + 1} dari {questions.length}
-        </p>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <span className="font-mono text-xs text-muted-foreground">
+          Soal {currentIndex + 1} / {questions.length}
+        </span>
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={() => setSoundEnabled((v) => !v)}
-          className="h-9 gap-1.5"
+          className="h-8 gap-1.5 text-xs"
         >
           {soundEnabled ? (
             <>
-              <Volume2 className="size-4 text-primary" />
+              <Volume2 className="size-3.5" />
               <span>Suara Aktif</span>
             </>
           ) : (
             <>
-              <VolumeX className="size-4 text-muted-foreground" />
+              <VolumeX className="size-3.5" />
               <span>Suara Mati</span>
             </>
           )}
         </Button>
       </div>
 
-      <Card className="border border-border/80">
-        <CardHeader>
-          <CardTitle className="text-base leading-relaxed font-medium">
-            {currentQuestion.stem}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {currentQuestion.options.map((opt) => {
-            const isSelected = selectedChoice === opt.label;
-            return (
-              <button
-                key={opt.label}
-                type="button"
-                disabled={Boolean(feedback)}
-                onClick={() => setSelectedChoice(opt.label)}
-                className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-base transition-colors ${
-                  isSelected
-                    ? "border-primary bg-primary/10 font-medium text-foreground"
-                    : "border-border bg-card hover:border-primary/40"
-                }`}
-              >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-xs font-bold text-secondary-foreground">
-                  {opt.label}
-                </span>
-                <span className="leading-relaxed">{opt.text}</span>
-              </button>
-            );
-          })}
+      <p className="text-base leading-7 font-medium text-foreground">
+        {currentQuestion.stem}
+      </p>
 
-          {feedback && (
-            <div
-              role="status"
-              className={`rounded-xl border p-4 text-sm ${
-                feedback.isCorrect
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-950"
-                  : "border-rose-300 bg-rose-50 text-rose-950"
+      <div className="divide-y divide-border border-y border-border">
+        {currentQuestion.options.map((opt) => {
+          const isSelected = selectedChoice === opt.label;
+          return (
+            <button
+              key={opt.label}
+              type="button"
+              disabled={Boolean(feedback)}
+              onClick={() => setSelectedChoice(opt.label)}
+              className={`flex w-full items-baseline gap-3.5 px-2 py-3 text-left text-base transition-colors ${
+                isSelected
+                  ? "bg-muted font-medium text-foreground"
+                  : "hover:bg-muted/50"
               }`}
             >
-              <div className="flex items-center gap-2 font-semibold">
-                {feedback.isCorrect ? (
-                  <>
-                    <CheckCircle2 className="size-4 text-emerald-700" />
-                    <span>Jawaban Benar!</span>
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="size-4 text-rose-700" />
-                    <span>Belum Tepat. Kunci jawaban: {feedback.correctKey}</span>
-                  </>
-                )}
-              </div>
-              {feedback.explanation && (
-                <p className="mt-1.5 leading-relaxed">{feedback.explanation}</p>
-              )}
-            </div>
-          )}
+              <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                {opt.label}.
+              </span>
+              <span className="leading-relaxed">{opt.text}</span>
+            </button>
+          );
+        })}
+      </div>
 
-          <div className="pt-2">
-            {!feedback ? (
-              <Button
-                type="button"
-                size="lg"
-                disabled={isPending || !selectedChoice}
-                onClick={handleCheck}
-                className="h-11 w-full text-base font-semibold"
-              >
-                {isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    <span>Memeriksa jawaban...</span>
-                  </>
-                ) : (
-                  <span>Periksa Jawaban</span>
-                )}
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                size="lg"
-                onClick={handleNext}
-                className="h-11 w-full text-base font-semibold"
-              >
-                {currentIndex + 1 >= questions.length
-                  ? "Lihat Skor Akhir"
-                  : "Soal Berikutnya"}
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      {feedback && (
+        <div
+          role="status"
+          className={`border-l-2 pl-3.5 text-sm ${
+            feedback.isCorrect
+              ? "border-emerald-600 text-emerald-900"
+              : "border-rose-600 text-rose-900"
+          }`}
+        >
+          <p className="font-semibold">
+            {feedback.isCorrect
+              ? "Jawaban benar."
+              : `Belum tepat. Kunci jawaban: ${feedback.correctKey}`}
+          </p>
+          {feedback.explanation && (
+            <p className="mt-1 leading-relaxed text-muted-foreground">
+              {feedback.explanation}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div>
+        {!feedback ? (
+          <Button
+            type="button"
+            size="lg"
+            disabled={isPending || !selectedChoice}
+            onClick={handleCheck}
+            className="h-10 px-5 text-sm font-medium"
+          >
+            {isPending ? "Memeriksa..." : "Periksa Jawaban"}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="lg"
+            onClick={handleNext}
+            className="h-10 px-5 text-sm font-medium"
+          >
+            {currentIndex + 1 >= questions.length
+              ? "Lihat Skor Akhir"
+              : "Soal Berikutnya"}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

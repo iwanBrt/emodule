@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ClipboardList } from "lucide-react";
 import { AngketForm } from "@/components/instruments/angket-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireSessionUser } from "@/lib/auth/session";
@@ -44,20 +43,16 @@ async function AngketContent() {
 
   return (
     <AppShell user={user} activeSection="angket">
-      <div className="space-y-6">
-        <section className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <ClipboardList className="size-3.5" />
-            <span>Angket Respons • 18 Butir</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <div className="max-w-3xl space-y-8">
+        <header className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Angket Respons Peserta Didik
           </h1>
           <p className="text-base text-muted-foreground">
             Diisi setelah menyelesaikan posttest. Pilih skala yang paling sesuai
-            dengan pengalamanmu menggunakan e-modul ini.
+            dengan pengalaman menggunakan e-modul.
           </p>
-        </section>
+        </header>
 
         <AngketForm
           initialScores={initialScores}
@@ -72,7 +67,7 @@ export default function AngketPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat angket respons...
         </div>
       }

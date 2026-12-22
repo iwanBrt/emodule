@@ -1,10 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { KelasManager } from "@/components/admin/kelas-manager";
 import { AppShell } from "@/components/layout/app-shell";
-import { Button } from "@/components/ui/button";
 import { requireSessionUser } from "@/lib/auth/session";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -15,8 +13,12 @@ export const metadata: Metadata = {
 
 async function AdminKelasContent() {
   const user = await requireSessionUser(["admin"]);
-  let classes: { id: string; code: string; name: string; school_year: string }[] =
-    [];
+  let classes: {
+    id: string;
+    code: string;
+    name: string;
+    school_year: string;
+  }[] = [];
   let students: { id: string; code: string; classCode: string }[] = [];
 
   if (isSupabaseConfigured()) {
@@ -46,20 +48,22 @@ async function AdminKelasContent() {
 
   return (
     <AppShell user={user} activeSection="admin">
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              Kelola Kelas &amp; Akun Siswa
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Kelas &amp; Akun Siswa
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               Peta kode siswa ke nama asli disimpan peneliti di luar sistem.
             </p>
           </div>
-          <Button render={<Link href="/admin" />} variant="outline" size="sm">
-            <ArrowLeft className="size-4" />
-            <span>Kembali ke Panel Admin</span>
-          </Button>
+          <Link
+            href="/admin"
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
+            ← Panel Admin
+          </Link>
         </div>
 
         <KelasManager classes={classes} students={students} />
@@ -72,7 +76,7 @@ export default function AdminKelasPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat pengelolaan kelas...
         </div>
       }

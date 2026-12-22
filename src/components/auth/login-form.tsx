@@ -1,16 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import {
-  AlertCircle,
-  ArrowRight,
-  ClipboardCheck,
-  Eye,
-  EyeOff,
-  GraduationCap,
-  Loader2,
-  ShieldCheck,
-} from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import {
   loginAdminAction,
   loginSiswaAction,
@@ -28,56 +19,14 @@ interface LoginFormProps {
 
 const initialState: AuthActionState = { error: null };
 
-const ROLES: {
-  value: Role;
-  label: string;
-  hint: string;
-  icon: typeof GraduationCap;
-}[] = [
-  {
-    value: "siswa",
-    label: "Siswa",
-    hint: "Gunakan kode kelas, kode siswa, dan PIN dari guru.",
-    icon: GraduationCap,
-  },
-  {
-    value: "validator",
-    label: "Validator",
-    hint: "Masuk untuk mengisi lembar validasi ahli materi atau media.",
-    icon: ClipboardCheck,
-  },
-  {
-    value: "admin",
-    label: "Admin",
-    hint: "Akses peneliti/guru untuk kelola kelas, tes, dan analisis.",
-    icon: ShieldCheck,
-  },
+const ROLES: { value: Role; label: string }[] = [
+  { value: "siswa", label: "Siswa" },
+  { value: "validator", label: "Validator" },
+  { value: "admin", label: "Admin" },
 ];
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-input bg-background px-3.5 text-base text-foreground shadow-xs outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:ring-3 focus:ring-primary/15";
-
-function Field({
-  id,
-  label,
-  children,
-  hint,
-}: {
-  id: string;
-  label: string;
-  children: React.ReactNode;
-  hint?: string;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">
-        {label}
-      </label>
-      {children}
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
-}
+  "h-10 w-full rounded-md border border-input bg-background px-3 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground";
 
 function SecretInput({
   id,
@@ -102,52 +51,17 @@ function SecretInput({
         minLength={MIN_PIN_LENGTH}
         placeholder={placeholder}
         required
-        className={`${inputClass} pr-11`}
+        className={`${inputClass} pr-10`}
       />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? "Sembunyikan" : "Tampilkan"}
-        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground"
+        aria-label={visible ? "Sembunyikan sandi" : "Tampilkan sandi"}
+        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>
-  );
-}
-
-function ErrorAlert({ message }: { message: string | null }) {
-  if (!message) return null;
-  return (
-    <div
-      role="alert"
-      className="flex items-start gap-2.5 rounded-lg border border-destructive/25 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"
-    >
-      <AlertCircle className="mt-0.5 size-4 shrink-0" />
-      <span className="leading-relaxed">{message}</span>
-    </div>
-  );
-}
-
-function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-base font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-70"
-    >
-      {pending ? (
-        <>
-          <Loader2 className="size-4 animate-spin" />
-          <span>Memeriksa akun...</span>
-        </>
-      ) : (
-        <>
-          <span>{label}</span>
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </>
-      )}
-    </button>
   );
 }
 
@@ -166,43 +80,43 @@ export function LoginForm({ nextPath, supabaseConfigured }: LoginFormProps) {
     initialState
   );
 
-  const activeRole = ROLES.find((r) => r.value === role)!;
   const nextInput = nextPath ? (
     <input type="hidden" name="next" value={nextPath} />
   ) : null;
 
-  return (
-    <div className="w-full">
-      <div className="mb-6 space-y-1.5">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">
-          Selamat datang
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Masuk untuk melanjutkan ke e-modul.
-        </p>
-      </div>
+  const activeError =
+    role === "siswa"
+      ? siswaState.error
+      : role === "validator"
+        ? validatorState.error
+        : adminState.error;
 
+  const isPending =
+    role === "siswa"
+      ? siswaPending
+      : role === "validator"
+        ? validatorPending
+        : adminPending;
+
+  return (
+    <div className="w-full space-y-6">
       {!supabaseConfigured && (
-        <div
+        <p
           role="status"
-          className="mb-5 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-3 text-sm text-amber-950"
+          className="border-l-2 border-amber-500 pl-3 text-sm text-amber-900"
         >
-          <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-700" />
-          <p className="leading-relaxed">
-            Koneksi Supabase belum dikonfigurasi. Lengkapi file{" "}
-            <code className="font-mono text-xs">.env</code> terlebih dahulu.
-          </p>
-        </div>
+          Koneksi Supabase belum aktif. Isi file{" "}
+          <code className="font-mono text-xs">.env</code> terlebih dahulu.
+        </p>
       )}
 
-      {/* Pemilih peran (segmented control) */}
+      {/* Tab peran minimalis dengan garis bawah */}
       <div
         role="tablist"
-        aria-label="Pilih peran"
-        className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-muted/60 p-1"
+        aria-label="Pilih peran akun"
+        className="flex border-b border-border"
       >
         {ROLES.map((r) => {
-          const Icon = r.icon;
           const active = r.value === role;
           return (
             <button
@@ -211,28 +125,38 @@ export function LoginForm({ nextPath, supabaseConfigured }: LoginFormProps) {
               role="tab"
               aria-selected={active}
               onClick={() => setRole(r.value)}
-              className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-all ${
+              className={`-mb-px flex-1 border-b-2 py-2.5 text-sm transition-colors ${
                 active
-                  ? "bg-background text-foreground shadow-sm ring-1 ring-border"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "border-foreground font-semibold text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Icon className={`size-4 ${active ? "text-primary" : ""}`} />
-              <span>{r.label}</span>
+              {r.label}
             </button>
           );
         })}
       </div>
-      <p className="mt-2.5 mb-5 text-xs leading-relaxed text-muted-foreground">
-        {activeRole.hint}
-      </p>
+
+      {activeError && (
+        <p
+          role="alert"
+          className="border-l-2 border-destructive pl-3 text-sm text-destructive"
+        >
+          {activeError}
+        </p>
+      )}
 
       {role === "siswa" && (
         <form action={siswaAction} className="space-y-4">
           {nextInput}
-          <ErrorAlert message={siswaState.error} />
           <div className="grid grid-cols-2 gap-3">
-            <Field id="siswa-class-code" label="Kode Kelas">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="siswa-class-code"
+                className="block text-sm font-medium text-foreground"
+              >
+                Kode Kelas
+              </label>
               <input
                 id="siswa-class-code"
                 name="classCode"
@@ -242,8 +166,14 @@ export function LoginForm({ nextPath, supabaseConfigured }: LoginFormProps) {
                 required
                 className={`${inputClass} uppercase`}
               />
-            </Field>
-            <Field id="siswa-student-code" label="Kode Siswa">
+            </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="siswa-student-code"
+                className="block text-sm font-medium text-foreground"
+              >
+                Kode Siswa
+              </label>
               <input
                 id="siswa-student-code"
                 name="studentCode"
@@ -253,27 +183,44 @@ export function LoginForm({ nextPath, supabaseConfigured }: LoginFormProps) {
                 required
                 className={`${inputClass} uppercase`}
               />
-            </Field>
+            </div>
           </div>
-          <Field id="siswa-pin" label="PIN">
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="siswa-pin"
+              className="block text-sm font-medium text-foreground"
+            >
+              PIN
+            </label>
             <SecretInput
               id="siswa-pin"
               name="pin"
               numeric
               placeholder={`Minimal ${MIN_PIN_LENGTH} karakter`}
             />
-          </Field>
-          <div className="pt-1">
-            <SubmitButton pending={siswaPending} label="Masuk" />
           </div>
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="mt-2 h-10 w-full rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {isPending ? "Memeriksa..." : "Masuk"}
+          </button>
         </form>
       )}
 
       {role === "validator" && (
         <form action={validatorAction} className="space-y-4">
           {nextInput}
-          <ErrorAlert message={validatorState.error} />
-          <Field id="validator-identifier" label="Kode atau Email">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="validator-identifier"
+              className="block text-sm font-medium text-foreground"
+            >
+              Kode atau Email Validator
+            </label>
             <input
               id="validator-identifier"
               name="identifier"
@@ -283,25 +230,42 @@ export function LoginForm({ nextPath, supabaseConfigured }: LoginFormProps) {
               required
               className={inputClass}
             />
-          </Field>
-          <Field id="validator-password" label="Kata Sandi">
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="validator-password"
+              className="block text-sm font-medium text-foreground"
+            >
+              Kata Sandi
+            </label>
             <SecretInput
               id="validator-password"
               name="password"
               placeholder="Masukkan kata sandi"
             />
-          </Field>
-          <div className="pt-1">
-            <SubmitButton pending={validatorPending} label="Masuk" />
           </div>
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="mt-2 h-10 w-full rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {isPending ? "Memeriksa..." : "Masuk"}
+          </button>
         </form>
       )}
 
       {role === "admin" && (
         <form action={adminAction} className="space-y-4">
           {nextInput}
-          <ErrorAlert message={adminState.error} />
-          <Field id="admin-identifier" label="Kode atau Email">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="admin-identifier"
+              className="block text-sm font-medium text-foreground"
+            >
+              Kode atau Email Admin
+            </label>
             <input
               id="admin-identifier"
               name="identifier"
@@ -311,23 +275,31 @@ export function LoginForm({ nextPath, supabaseConfigured }: LoginFormProps) {
               required
               className={inputClass}
             />
-          </Field>
-          <Field id="admin-password" label="Kata Sandi">
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="admin-password"
+              className="block text-sm font-medium text-foreground"
+            >
+              Kata Sandi
+            </label>
             <SecretInput
               id="admin-password"
               name="password"
               placeholder="Masukkan kata sandi"
             />
-          </Field>
-          <div className="pt-1">
-            <SubmitButton pending={adminPending} label="Masuk" />
           </div>
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="mt-2 h-10 w-full rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {isPending ? "Memeriksa..." : "Masuk"}
+          </button>
         </form>
       )}
-
-      <p className="mt-6 text-center text-xs text-muted-foreground">
-        Lupa PIN atau kata sandi? Hubungi guru atau peneliti.
-      </p>
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { MessageSquareQuote } from "lucide-react";
 import { RefleksiForm } from "@/components/activities/refleksi-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireSessionUser } from "@/lib/auth/session";
@@ -38,20 +37,16 @@ async function RefleksiContent() {
 
   return (
     <AppShell user={user} activeSection="refleksi">
-      <div className="space-y-6">
-        <section className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <MessageSquareQuote className="size-3.5" />
-            <span>Penutup Pembelajaran</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Refleksi Belajar Siswa
+      <div className="max-w-3xl space-y-8">
+        <header className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Refleksi Belajar
           </h1>
           <p className="text-base text-muted-foreground">
-            Jawablah empat pertanyaan berikut untuk mengevaluasi proses
-            belajarmu pada materi Kesetimbangan Kimia.
+            Jawablah empat pertanyaan berikut setelah mempelajari materi
+            Kesetimbangan Kimia.
           </p>
-        </section>
+        </header>
 
         <RefleksiForm initialData={initialData} initialUpdatedAt={updatedAt} />
       </div>
@@ -63,7 +58,7 @@ export default function RefleksiPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat halaman refleksi...
         </div>
       }

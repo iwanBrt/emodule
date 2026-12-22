@@ -1,16 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Loader2, Plus, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -72,7 +64,7 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
       }
       setClassName("");
       setClassCode("");
-      toast.success("Kelas berhasil ditambahkan.");
+      toast.success("Kelas ditambahkan.");
     });
   };
 
@@ -97,7 +89,7 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
       }
       setStudentCode("");
       setStudentPin("");
-      toast.success("Akun siswa berhasil dibuat.");
+      toast.success("Akun siswa dibuat.");
     });
   };
 
@@ -110,158 +102,137 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
       }
       setPurgeText("");
       toast.success(
-        `Berhasil menghapus ${res.deletedUsers ?? 0} akun siswa beserta seluruh data terkait.`
+        `Menghapus ${res.deletedUsers ?? 0} akun siswa beserta seluruh data terkait.`
       );
     });
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-5 lg:grid-cols-2">
+    <div className="space-y-10">
+      <div className="grid gap-8 border-y border-border py-8 lg:grid-cols-2">
         {/* Form Tambah Kelas */}
-        <Card className="border border-border/80">
-          <CardHeader>
-            <CardTitle className="text-base font-semibold">
-              Tambah Kelas Baru
-            </CardTitle>
-            <CardDescription>
-              Misalnya XI IPA 1 untuk kelas penelitian atau kelas lain untuk uji
-              coba (tryout).
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleCreateClass} className="space-y-3">
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-foreground">
+              Tambah Kelas
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Buat kelas penelitian atau kelas uji coba (tryout).
+            </p>
+          </div>
+          <form onSubmit={handleCreateClass} className="space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="cls-name">Nama Kelas</Label>
+              <Input
+                id="cls-name"
+                value={className}
+                onChange={(e) => setClassName(e.target.value)}
+                placeholder="Contoh: XI IPA 2"
+                required
+                className="h-10"
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="cls-name">Nama Kelas</Label>
+                <Label htmlFor="cls-code">Kode Kelas</Label>
                 <Input
-                  id="cls-name"
-                  value={className}
-                  onChange={(e) => setClassName(e.target.value)}
-                  placeholder="Contoh: XI IPA 2"
+                  id="cls-code"
+                  value={classCode}
+                  onChange={(e) => setClassCode(e.target.value)}
+                  placeholder="XI-IPA-2"
+                  required
+                  className="h-10 uppercase"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="cls-year">Tahun Ajaran</Label>
+                <Input
+                  id="cls-year"
+                  value={schoolYear}
+                  onChange={(e) => setSchoolYear(e.target.value)}
+                  className="h-10"
+                />
+              </div>
+            </div>
+            <Button type="submit" disabled={isPending} className="h-10 px-4">
+              Tambah Kelas
+            </Button>
+          </form>
+        </section>
+
+        {/* Form Tambah Akun Siswa */}
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-foreground">
+              Buat Akun Siswa
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Tanpa data pribadi: hanya kode kelas, kode siswa, dan PIN minimal{" "}
+              {MIN_PIN_LENGTH} karakter.
+            </p>
+          </div>
+          <form onSubmit={handleCreateStudent} className="space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="stu-class">Kelas</Label>
+              <select
+                id="stu-class"
+                value={selectedClassId}
+                onChange={(e) => setSelectedClassId(e.target.value)}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} — {c.name} ({c.school_year})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label htmlFor="stu-code">Kode Siswa</Label>
+                <Input
+                  id="stu-code"
+                  value={studentCode}
+                  onChange={(e) => setStudentCode(e.target.value)}
+                  placeholder="SISWA-03"
+                  required
+                  className="h-10 uppercase"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="stu-pin">PIN Siswa</Label>
+                <Input
+                  id="stu-pin"
+                  value={studentPin}
+                  onChange={(e) => setStudentPin(e.target.value)}
+                  placeholder="Minimal 6 karakter"
+                  minLength={MIN_PIN_LENGTH}
                   required
                   className="h-10"
                 />
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <Label htmlFor="cls-code">Kode Kelas</Label>
-                  <Input
-                    id="cls-code"
-                    value={classCode}
-                    onChange={(e) => setClassCode(e.target.value)}
-                    placeholder="Contoh: XI-IPA-2"
-                    required
-                    className="h-10 uppercase"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="cls-year">Tahun Ajaran</Label>
-                  <Input
-                    id="cls-year"
-                    value={schoolYear}
-                    onChange={(e) => setSchoolYear(e.target.value)}
-                    className="h-10"
-                  />
-                </div>
-              </div>
-              <Button
-                type="submit"
-                disabled={isPending}
-                className="h-10 w-full gap-1.5"
-              >
-                {isPending ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Plus className="size-4" />
-                )}
-                <span>Tambah Kelas</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        {/* Form Tambah Akun Siswa */}
-        <Card className="border border-border/80">
-          <CardHeader>
-            <CardTitle className="text-base font-semibold">
-              Buat Akun Siswa (Tanpa Data Pribadi)
-            </CardTitle>
-            <CardDescription>
-              Hanya menyimpan kode kelas, kode siswa, dan PIN minimal{" "}
-              {MIN_PIN_LENGTH} karakter.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleCreateStudent} className="space-y-3">
-              <div className="space-y-1">
-                <Label htmlFor="stu-class">Pilih Kelas</Label>
-                <select
-                  id="stu-class"
-                  value={selectedClassId}
-                  onChange={(e) => setSelectedClassId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
-                >
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} — {c.name} ({c.school_year})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <Label htmlFor="stu-code">Kode Siswa</Label>
-                  <Input
-                    id="stu-code"
-                    value={studentCode}
-                    onChange={(e) => setStudentCode(e.target.value)}
-                    placeholder="Contoh: SISWA-03"
-                    required
-                    className="h-10 uppercase"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="stu-pin">PIN Siswa (min {MIN_PIN_LENGTH})</Label>
-                  <Input
-                    id="stu-pin"
-                    value={studentPin}
-                    onChange={(e) => setStudentPin(e.target.value)}
-                    placeholder="Contoh: 202603"
-                    minLength={MIN_PIN_LENGTH}
-                    required
-                    className="h-10"
-                  />
-                </div>
-              </div>
-              <Button
-                type="submit"
-                disabled={isPending || classes.length === 0}
-                className="h-10 w-full gap-1.5"
-              >
-                {isPending ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <UserPlus className="size-4" />
-                )}
-                <span>Buat Akun Siswa</span>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            </div>
+            <Button
+              type="submit"
+              disabled={isPending || classes.length === 0}
+              className="h-10 px-4"
+            >
+              Buat Akun Siswa
+            </Button>
+          </form>
+        </section>
       </div>
 
       {/* Daftar Akun Siswa */}
-      <Card className="border border-border/80">
-        <CardHeader>
-          <CardTitle className="text-base font-semibold">
-            Daftar Akun Siswa Terdaftar ({students.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold text-foreground">
+          Akun Siswa Terdaftar ({students.length})
+        </h2>
+        <div className="border-y border-border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>No</TableHead>
+                <TableHead className="w-16">No</TableHead>
                 <TableHead>Kode Kelas</TableHead>
                 <TableHead>Kode Siswa</TableHead>
               </TableRow>
@@ -271,7 +242,7 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
                 <TableRow>
                   <TableCell
                     colSpan={3}
-                    className="text-center text-muted-foreground"
+                    className="py-6 text-center text-muted-foreground"
                   >
                     Belum ada akun siswa terdaftar.
                   </TableCell>
@@ -279,9 +250,11 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
               ) : (
                 students.map((s, idx) => (
                   <TableRow key={s.id}>
-                    <TableCell>{idx + 1}</TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {idx + 1}
+                    </TableCell>
                     <TableCell className="font-mono">{s.classCode}</TableCell>
-                    <TableCell className="font-mono font-semibold">
+                    <TableCell className="font-mono font-medium">
                       {s.code}
                     </TableCell>
                   </TableRow>
@@ -289,43 +262,39 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
               )}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* Tombol Hapus Data Pascapenelitian (Bagian 10 Spec) */}
-      <Card className="border border-destructive/30 bg-destructive/5">
-        <CardHeader>
-          <CardTitle className="text-base font-semibold text-destructive">
-            Hapus Seluruh Data Siswa Pascapenelitian
-          </CardTitle>
-          <CardDescription>
-            Sesuai prinsip privasi data siswa di bawah umur, ekspor CSV terlebih
-            dahulu lalu ketik{" "}
-            <code className="font-mono font-semibold text-foreground">
-              HAPUS DATA PENELITIAN
-            </code>{" "}
-            untuk menghapus permanen seluruh akun siswa dan jawabannya.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 sm:flex-row">
+      {/* Hapus Data Pascapenelitian */}
+      <section className="space-y-3 border-t border-border pt-6">
+        <h2 className="text-base font-semibold text-destructive">
+          Hapus Data Siswa Pascapenelitian
+        </h2>
+        <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          Ekspor seluruh CSV terlebih dahulu. Ketik{" "}
+          <code className="font-mono font-semibold text-foreground">
+            HAPUS DATA PENELITIAN
+          </code>{" "}
+          untuk menghapus permanen seluruh akun siswa dan jawabannya.
+        </p>
+        <div className="flex max-w-lg flex-col gap-2.5 sm:flex-row">
           <Input
             value={purgeText}
             onChange={(e) => setPurgeText(e.target.value)}
             placeholder="Ketik: HAPUS DATA PENELITIAN"
-            className="h-10 bg-background"
+            className="h-10"
           />
           <Button
             type="button"
             variant="destructive"
             disabled={isPending}
             onClick={handlePurge}
-            className="h-10 shrink-0 gap-1.5"
+            className="h-10 shrink-0 px-4"
           >
-            <Trash2 className="size-4" />
-            <span>Hapus Data Siswa</span>
+            Hapus Data Siswa
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

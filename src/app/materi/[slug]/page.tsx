@@ -2,13 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  FileSpreadsheet,
-  ListChecks,
-} from "lucide-react";
 import KonsepDasarMdx from "@/content/materi/konsep-dasar.mdx";
 import KcMdx from "@/content/materi/kc.mdx";
 import KpMdx from "@/content/materi/kp.mdx";
@@ -71,61 +64,58 @@ async function MateriContent({
 
   return (
     <AppShell user={user} activeSection="materi">
-      <div className="space-y-6">
-        {/* Tabs switcher 4 submateri */}
+      <div className="max-w-3xl space-y-8">
+        {/* Submateri switcher */}
         <nav
           aria-label="Daftar submateri"
-          className="flex gap-1.5 overflow-x-auto pb-1"
+          className="flex gap-5 overflow-x-auto border-b border-border"
         >
-          {SUBMATERI_LIST.map((sub) => (
-            <Link
-              key={sub.slug}
-              href={`/materi/${sub.slug}`}
-              className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                sub.slug === meta.slug
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground/80 hover:border-primary/40"
-              }`}
-            >
-              {sub.order}. {sub.shortTitle}
-            </Link>
-          ))}
+          {SUBMATERI_LIST.map((sub) => {
+            const active = sub.slug === meta.slug;
+            return (
+              <Link
+                key={sub.slug}
+                href={`/materi/${sub.slug}`}
+                className={`-mb-px shrink-0 border-b-2 py-2.5 text-xs transition-colors sm:text-sm ${
+                  active
+                    ? "border-foreground font-semibold text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {sub.order}. {sub.shortTitle}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Header materi */}
-        <header className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <BookOpen className="size-3.5" />
-              <span>
-                Submateri {meta.order} dari 4 • Indikator {meta.indicator}
-              </span>
+        <header className="space-y-2 border-b border-border pb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              Submateri {meta.order} dari 4 · Indikator {meta.indicator}
             </span>
             <OfflineMaterialCache slug={meta.slug} title={meta.title} />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {meta.title}
           </h1>
-          <p className="text-base leading-relaxed text-muted-foreground">
+          <p className="text-base leading-7 text-muted-foreground">
             {meta.summary}
           </p>
         </header>
 
         {/* Konten MDX + KaTeX */}
-        <article
-          data-materi-content
-          className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-7"
-        >
+        <article data-materi-content>
           <ContentComponent />
         </article>
 
-        {/* Tanya CHEM (sesuai spec bagian 5: muncul di materi, LKPD, latihan) */}
+        {/* Tanya CHEM */}
         <TanyaChemWidget
           pageContext={`Materi ${meta.order}: ${meta.title} (Indikator ${meta.indicator})`}
         />
 
-        {/* Aktivitas terkait & tombol progres */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Progres & Tautan LKPD / Latihan */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <ProgressToggle
             itemSlug={progressKey}
             initialCompleted={isCompleted}
@@ -137,66 +127,54 @@ async function MateriContent({
                 render={<Link href={`/lkpd/${meta.lkpdNo}`} />}
                 variant="outline"
                 size="sm"
-                className="h-10 gap-1.5 px-3"
+                className="h-9 px-3 text-xs sm:text-sm"
               >
-                <FileSpreadsheet className="size-4" />
-                <span>Buka LKPD {meta.lkpdNo}</span>
+                Buka LKPD {meta.lkpdNo}
               </Button>
             )}
             <Button
               render={<Link href={`/latihan/${meta.slug}`} />}
               variant="outline"
               size="sm"
-              className="h-10 gap-1.5 px-3"
+              className="h-9 px-3 text-xs sm:text-sm"
             >
-              <ListChecks className="size-4" />
-              <span>Latihan Submateri</span>
+              Latihan Submateri
             </Button>
           </div>
         </div>
 
         {/* Navigasi Sebelumnya / Selanjutnya */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-sm">
           {prevSub ? (
-            <Button
-              render={<Link href={`/materi/${prevSub.slug}`} />}
-              variant="outline"
-              size="lg"
-              className="h-11 gap-2"
+            <Link
+              href={`/materi/${prevSub.slug}`}
+              className="text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft className="size-4" />
-              <span>{prevSub.shortTitle}</span>
-            </Button>
+              ← {prevSub.shortTitle}
+            </Link>
           ) : (
-            <Button
-              render={<Link href="/peta-konsep" />}
-              variant="outline"
-              size="lg"
-              className="h-11 gap-2"
+            <Link
+              href="/peta-konsep"
+              className="text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft className="size-4" />
-              <span>Peta Konsep</span>
-            </Button>
+              ← Peta Konsep
+            </Link>
           )}
 
           {nextSub ? (
-            <Button
-              render={<Link href={`/materi/${nextSub.slug}`} />}
-              size="lg"
-              className="h-11 gap-2"
+            <Link
+              href={`/materi/${nextSub.slug}`}
+              className="font-medium text-foreground hover:text-primary hover:underline"
             >
-              <span>Lanjut: {nextSub.shortTitle}</span>
-              <ArrowRight className="size-4" />
-            </Button>
+              {nextSub.shortTitle} →
+            </Link>
           ) : (
-            <Button
-              render={<Link href="/rangkuman" />}
-              size="lg"
-              className="h-11 gap-2"
+            <Link
+              href="/rangkuman"
+              className="font-medium text-foreground hover:text-primary hover:underline"
             >
-              <span>Lanjut ke Rangkuman</span>
-              <ArrowRight className="size-4" />
-            </Button>
+              Rangkuman →
+            </Link>
           )}
         </div>
       </div>
@@ -212,8 +190,8 @@ export default function MateriSlugPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
-          Memuat materi pembelajaran...
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
+          Memuat materi...
         </div>
       }
     >

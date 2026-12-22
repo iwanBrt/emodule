@@ -1,28 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  ClipboardCheck,
-  Compass,
-  FileSpreadsheet,
-  FlaskConical,
-  Layers,
-  ListChecks,
-  MessageSquareQuote,
-  Network,
-  Sparkles,
-  Target,
-} from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { requireSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -31,42 +11,34 @@ export const metadata: Metadata = {
 
 const GUIDE_ITEMS = [
   {
-    icon: Target,
-    title: "CP & Tujuan Pembelajaran",
-    desc: "Memuat Capaian Pembelajaran Fase F, Tujuan Pembelajaran 11.4, serta indikator 11.4.1–11.4.5 yang harus dicapai.",
+    title: "Tujuan Pembelajaran",
+    desc: "Memuat Capaian Pembelajaran Fase F, Tujuan Pembelajaran 11.4, serta indikator 11.4.1–11.4.5.",
   },
   {
-    icon: Network,
     title: "Peta Konsep",
-    desc: "Menampilkan hubungan antarkonsep kesetimbangan dinamis, Kc, Kp, pergeseran kesetimbangan, dan proses industri.",
+    desc: "Menampilkan hubungan antarkonsep kesetimbangan dinamis, Kc, Kp, pergeseran kesetimbangan, dan industri.",
   },
   {
-    icon: BookOpen,
     title: "Materi Pembelajaran (4 Submateri)",
-    desc: "Pelajari berurutan dari Konsep Dasar, Tetapan Kc, Tetapan Kp, hingga Pergeseran & Industri. Tandai selesai setelah membaca.",
+    desc: "Pelajari berurutan dari Konsep Dasar, Tetapan Kc, Tetapan Kp, hingga Pergeseran & Industri. Tandai selesai setelah dibaca.",
   },
   {
-    icon: Sparkles,
     title: "Tanya CHEM",
-    desc: "Tombol pendamping belajar yang muncul di Materi, LKPD, dan Latihan untuk membantu memahami langkah penyelesaian. Disembunyikan saat tes.",
+    desc: "Tombol pendamping belajar pada halaman Materi, LKPD, dan Latihan untuk membantu memahami langkah penyelesaian. Otomatis disembunyikan saat tes.",
   },
   {
-    icon: FileSpreadsheet,
     title: "LKPD (1–3)",
-    desc: "Lembar kerja pemecahan masalah kelompok. Jawaban tersimpan ke akun Anda dan tetap ada saat halaman dimuat ulang.",
+    desc: "Lembar kerja pemecahan masalah kelompok. Jawaban tersimpan ke akun dan tetap aman saat halaman dimuat ulang.",
   },
   {
-    icon: ListChecks,
     title: "Latihan, Kuis & Evaluasi",
-    desc: "Latihan membantu mengasah hitungan per submateri, Kuis memberikan umpan balik cepat & efek suara, sedangkan Evaluasi mengukur penguasaan akhir.",
+    desc: "Latihan mengasah hitungan tiap submateri, Kuis memberikan umpan balik langsung & pengaturan suara, Evaluasi mengukur penguasaan akhir.",
   },
   {
-    icon: Layers,
     title: "Rangkuman & Refleksi",
     desc: "Berisi 7 poin inti kesetimbangan kimia serta 4 pertanyaan refleksi diri setelah belajar.",
   },
   {
-    icon: ClipboardCheck,
     title: "Pretest, Posttest & Angket",
     desc: "Tes penelitian dibuka oleh guru/peneliti dan hanya dapat dikirim satu kali. Setelah posttest, isi Angket Respons Siswa.",
   },
@@ -77,61 +49,44 @@ async function PetunjukContent() {
 
   return (
     <AppShell user={user} activeSection="petunjuk">
-      <div className="space-y-6">
-        <section className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-            <Compass className="size-3.5" />
-            <span>Panduan Belajar</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Petunjuk Penggunaan E-Modul
+      <div className="max-w-3xl space-y-8">
+        <header className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Petunjuk Penggunaan
           </h1>
-          <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
-            Alur belajar yang disarankan: <strong>Pretest</strong> →{" "}
-            <strong>Petunjuk &amp; Tujuan</strong> →{" "}
-            <strong>Materi berurutan (+ LKPD, Latihan, Tanya CHEM)</strong> →{" "}
-            <strong>Kuis</strong> → <strong>Evaluasi</strong> →{" "}
-            <strong>Rangkuman &amp; Refleksi</strong> →{" "}
-            <strong>Posttest</strong> → <strong>Angket Respons</strong>.
+          <p className="text-base leading-7 text-muted-foreground">
+            Urutan belajar yang disarankan: Pretest → Petunjuk &amp; Tujuan →
+            Materi berurutan (beserta LKPD, Latihan, dan Tanya CHEM) → Kuis →
+            Evaluasi → Rangkuman &amp; Refleksi → Posttest → Angket Respons.
           </p>
-        </section>
+        </header>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          {GUIDE_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card key={item.title} className="border border-border/80">
-                <CardHeader>
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-                      <Icon className="size-4" />
-                    </span>
-                    <CardTitle className="text-base font-semibold">
-                      {item.title}
-                    </CardTitle>
-                  </div>
-                  <CardDescription className="pt-1 text-sm leading-relaxed">
-                    {item.desc}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            );
-          })}
-        </div>
+        <dl className="divide-y divide-border border-y border-border">
+          {GUIDE_ITEMS.map((item, idx) => (
+            <div
+              key={item.title}
+              className="grid gap-1 py-4 sm:grid-cols-[220px_1fr] sm:gap-6"
+            >
+              <dt className="text-sm font-semibold text-foreground">
+                <span className="mr-2 font-mono text-xs font-normal text-muted-foreground">
+                  0{idx + 1}
+                </span>
+                {item.title}
+              </dt>
+              <dd className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {item.desc}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <FlaskConical className="size-4 text-primary" />
-            <MessageSquareQuote className="size-4 text-primary" />
-            <span>Siap melanjutkan ke Tujuan Pembelajaran?</span>
-          </div>
+        <div className="flex justify-end">
           <Button
             render={<Link href="/tujuan" />}
             size="lg"
-            className="h-11 gap-2 px-4"
+            className="h-10 px-4 text-sm font-medium"
           >
-            <span>Lihat CP &amp; Tujuan</span>
-            <ArrowRight className="size-4" />
+            Lanjut ke Tujuan Pembelajaran
           </Button>
         </div>
       </div>
@@ -143,7 +98,7 @@ export default function PetunjukPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat petunjuk...
         </div>
       }
