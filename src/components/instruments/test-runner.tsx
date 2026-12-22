@@ -32,34 +32,38 @@ export function TestRunner({
     useState<Record<string, string>>(initialChoices);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-  const [remainingSec, setRemainingSec] = useState<number | null>(() => {
-    if (!durationMin) return null;
-    const elapsed = Math.floor(
-      (Date.now() - new Date(startedAt).getTime()) / 1000
-    );
-    return Math.max(0, durationMin * 60 - elapsed);
-  });
+  const [remainingSec, setRemainingSec] = useState<number | null>(
+    durationMin ? durationMin * 60 : null
+  );
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
-    if (remainingSec === null || submitted) return;
-    if (remainingSec <= 0) {
-      startTransition(async () => {
-        const res = await submitTestAttemptAction(attemptId);
-        if (res.ok) {
-          setSubmitted(true);
-          toast.info("Waktu habis. Jawaban tes telah dikirim otomatis.");
-        }
-      });
-      return;
-    }
+    if (!durationMin || submitted) return;
 
-    const timer = setInterval(() => {
-      setRemainingSec((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
-    }, 1000);
+    const computeRemaining = () => {
+      const elapsed = Math.floor(
+        (Date.now() - new Date(startedAt).getTime()) / 1000
+      );
+      return Math.max(0, durationMin * 60 - elapsed);
+    };
 
+    const tick = () => {
+      const next = computeRemaining();
+      setRemainingSec(next);
+      if (next <= 0) {
+        startTransition(async () => {
+          const res = await submitTestAttemptAction(attemptId);
+          if (res.ok) {
+            setSubmitted(true);
+            toast.info("Waktu habis. Jawaban tes telah dikirim otomatis.");
+          }
+        });
+      }
+    };
+
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [remainingSec, submitted, attemptId]);
+  }, [durationMin, startedAt, submitted, attemptId]);
 
   const handleSelect = async (questionId: string, label: string) => {
     if (submitted) return;

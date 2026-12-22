@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -39,6 +40,8 @@ interface UserProfileRow {
 }
 
 export async function getCurrentSessionUser(): Promise<SessionUser | null> {
+  await io();
+
   if (!isSupabaseConfigured()) {
     return null;
   }

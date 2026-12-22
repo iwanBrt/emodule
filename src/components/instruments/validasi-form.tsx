@@ -55,9 +55,7 @@ export function ValidasiForm({
     initialSummary.validatorName
   );
   const [validatorNip, setValidatorNip] = useState(initialSummary.validatorNip);
-  const [validatedAt, setValidatedAt] = useState(
-    initialSummary.validatedAt || new Date().toISOString().slice(0, 10)
-  );
+  const [validatedAt, setValidatedAt] = useState(initialSummary.validatedAt);
   const [comment, setComment] = useState(initialSummary.comment);
   const [verdict, setVerdict] = useState<
     "tanpa_revisi" | "revisi" | "belum_layak"

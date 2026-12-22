@@ -26,7 +26,7 @@ async function ValidasiContent() {
   let initialSummary = {
     validatorName: "",
     validatorNip: "",
-    validatedAt: "",
+    validatedAt: new Date().toISOString().slice(0, 10),
     comment: "",
     verdict: "revisi" as "tanpa_revisi" | "revisi" | "belum_layak",
   };
