@@ -55,22 +55,21 @@ export function LoginForm({ nextPath, supabaseConfigured }: LoginFormProps) {
   const [showAdminPassword, setShowAdminPassword] = useState(false);
 
   return (
-    <Card className="w-full border border-border/80 shadow-sm">
-      <CardHeader className="space-y-1.5 pb-3">
-        <CardTitle className="text-xl font-semibold tracking-tight">
+    <Card className="w-full rounded-2xl border border-border/70 bg-card p-1 shadow-md shadow-primary/5">
+      <CardHeader className="space-y-1.5 px-5 pt-5 pb-3">
+        <CardTitle className="text-xl font-bold tracking-tight text-foreground">
           Masuk ke E-Modul
         </CardTitle>
-        <CardDescription className="text-sm leading-relaxed">
-          Pilih peran Anda terlebih dahulu, lalu masukkan kode akun yang telah
-          diberikan.
+        <CardDescription className="text-sm leading-relaxed text-muted-foreground">
+          Pilih peran Anda, lalu masukkan kode akun yang telah diberikan.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 px-5 pb-5">
         {!supabaseConfigured && (
           <div
             role="status"
-            className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+            className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-700" />
             <p className="leading-relaxed">
@@ -83,18 +82,27 @@ export function LoginForm({ nextPath, supabaseConfigured }: LoginFormProps) {
           </div>
         )}
 
-        <Tabs defaultValue="siswa" className="w-full">
-          <TabsList className="grid h-11 w-full grid-cols-3 rounded-lg p-1">
-            <TabsTrigger value="siswa" className="h-9 text-sm">
-              <GraduationCap className="size-4" />
+        <Tabs defaultValue="siswa" className="w-full gap-0">
+          <TabsList className="grid w-full grid-cols-3 items-center gap-1 rounded-xl bg-muted/80 p-1 group-data-horizontal/tabs:h-11">
+            <TabsTrigger
+              value="siswa"
+              className="h-full rounded-lg px-2 py-0 text-sm font-medium data-active:bg-background data-active:font-semibold data-active:text-foreground data-active:shadow-xs"
+            >
+              <GraduationCap className="size-4 shrink-0" />
               <span>Siswa</span>
             </TabsTrigger>
-            <TabsTrigger value="validator" className="h-9 text-sm">
-              <ClipboardCheck className="size-4" />
+            <TabsTrigger
+              value="validator"
+              className="h-full rounded-lg px-2 py-0 text-sm font-medium data-active:bg-background data-active:font-semibold data-active:text-foreground data-active:shadow-xs"
+            >
+              <ClipboardCheck className="size-4 shrink-0" />
               <span>Validator</span>
             </TabsTrigger>
-            <TabsTrigger value="admin" className="h-9 text-sm">
-              <ShieldCheck className="size-4" />
+            <TabsTrigger
+              value="admin"
+              className="h-full rounded-lg px-2 py-0 text-sm font-medium data-active:bg-background data-active:font-semibold data-active:text-foreground data-active:shadow-xs"
+            >
+              <ShieldCheck className="size-4 shrink-0" />
               <span>Admin</span>
             </TabsTrigger>
           </TabsList>
