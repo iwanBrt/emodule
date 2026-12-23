@@ -124,7 +124,7 @@ export default function MasukPage({
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Selamat datang 👋
+              Selamat datang 
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground">
               Pilih peran akun lalu masuk menggunakan kode kelas, kode akun, dan
