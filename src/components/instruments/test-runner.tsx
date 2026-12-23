@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { CheckCircle2, Clock, CloudUpload, Lock, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,19 +99,27 @@ export function TestRunner({
 
   if (submitted) {
     return (
-      <div className="space-y-2 border-y border-border py-8">
-        <h2 className="text-lg font-semibold text-foreground">
+      <div className="flex flex-col items-center gap-3 rounded-3xl border border-emerald-300/60 bg-emerald-50/70 p-8 text-center shadow-sm">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/25">
+          <CheckCircle2 className="size-6" />
+        </span>
+        <h2 className="text-xl font-bold text-foreground">
           {testLabel} Telah Dikirim
         </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Terima kasih. Jawaban Anda telah tersimpan di server. Pengiriman hanya
-          dapat dilakukan satu kali tanpa menampilkan kunci jawaban.
+        <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Terima kasih. Jawaban Anda telah tersimpan dan dikunci di server.
+          Pengiriman hanya dapat dilakukan satu kali tanpa menampilkan kunci
+          jawaban.
         </p>
       </div>
     );
   }
 
   const answeredCount = Object.keys(choices).length;
+  const progressPct =
+    questions.length > 0
+      ? Math.round((answeredCount / questions.length) * 100)
+      : 0;
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
@@ -118,38 +127,25 @@ export function TestRunner({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="sticky top-[53px] z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/95 py-3 text-sm backdrop-blur">
-        <span className="text-foreground">
-          Terjawab{" "}
-          <strong className="font-mono">
-            {answeredCount}/{questions.length}
-          </strong>{" "}
-          <span className="text-xs text-muted-foreground">
-            ({savingId ? "menyimpan..." : "tersimpan otomatis"})
-          </span>
-        </span>
-        {remainingSec !== null && (
-          <span
-            className={`font-mono text-xs font-semibold ${
-              remainingSec <= 300 ? "text-destructive" : "text-foreground"
-            }`}
-          >
-            Sisa waktu {formatTime(remainingSec)}
-          </span>
-        )}
-      </div>
-
-      <div className="divide-y divide-border border-b border-border">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      {/* Daftar Soal */}
+      <div className="order-2 space-y-4 lg:order-1">
         {questions.map((q, idx) => (
-          <div key={q.id} className="space-y-3 py-6">
-            <p className="text-base leading-7 font-medium text-foreground">
-              <span className="mr-2 font-mono text-xs text-muted-foreground">
-                {idx + 1}.
+          <div
+            key={q.id}
+            id={`soal-${idx + 1}`}
+            className="scroll-mt-24 space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+          >
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-xs font-bold text-primary">
+                {idx + 1}
               </span>
-              {q.stem}
-            </p>
-            <div className="space-y-1.5 pl-5">
+              <p className="text-base leading-7 font-medium text-foreground">
+                {q.stem}
+              </p>
+            </div>
+
+            <div className="space-y-2 sm:pl-10">
               {q.options.map((opt) => {
                 const selected = choices[q.id] === opt.label;
                 return (
@@ -157,14 +153,20 @@ export function TestRunner({
                     key={opt.label}
                     type="button"
                     onClick={() => handleSelect(q.id, opt.label)}
-                    className={`flex w-full items-baseline gap-3 rounded-md px-3 py-2 text-left text-base transition-colors ${
+                    className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-all sm:text-base ${
                       selected
-                        ? "bg-muted font-medium text-foreground ring-1 ring-foreground/20"
-                        : "hover:bg-muted/50"
+                        ? "border-primary bg-accent font-medium text-foreground shadow-sm"
+                        : "border-border bg-background hover:border-primary/40 hover:bg-accent/40"
                     }`}
                   >
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                      {opt.label}.
+                    <span
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors ${
+                        selected
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {opt.label}
                     </span>
                     <span className="leading-relaxed">{opt.text}</span>
                   </button>
@@ -175,19 +177,89 @@ export function TestRunner({
         ))}
       </div>
 
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          size="lg"
-          disabled={isPending}
-          onClick={handleSubmit}
-          className="h-10 px-5 text-sm font-medium"
-        >
-          {isPending
-            ? "Mengirim..."
-            : `Kirim Jawaban ${testLabel} (Satu Kali Kirim)`}
-        </Button>
-      </div>
+      {/* Panel CBT Kanan (Sticky di Desktop) */}
+      <aside className="order-1 space-y-4 lg:sticky lg:top-20 lg:order-2">
+        <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-md">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Progres Jawaban
+              </p>
+              <p className="mt-0.5 text-lg font-bold text-foreground">
+                <span className="font-mono text-primary">{answeredCount}</span>{" "}
+                / {questions.length} soal
+              </p>
+            </div>
+
+            {remainingSec !== null && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-mono text-sm font-bold ${
+                  remainingSec <= 300
+                    ? "bg-destructive/15 text-destructive"
+                    : "bg-accent text-primary"
+                }`}
+              >
+                <Clock className="size-4" />
+                {formatTime(remainingSec)}
+              </span>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <CloudUpload className="size-3.5 text-primary" />
+              {savingId ? "Menyimpan jawaban..." : "Tersimpan otomatis ke akun"}
+            </p>
+          </div>
+
+          <div className="space-y-2 border-t border-border/70 pt-3">
+            <p className="text-xs font-semibold text-muted-foreground">
+              Navigasi Nomor Soal
+            </p>
+            <div className="grid grid-cols-5 gap-1.5">
+              {questions.map((q, idx) => {
+                const done = Boolean(choices[q.id]);
+                return (
+                  <a
+                    key={q.id}
+                    href={`#soal-${idx + 1}`}
+                    className={`flex h-8 items-center justify-center rounded-lg font-mono text-xs font-semibold transition-colors ${
+                      done
+                        ? "bg-primary text-primary-foreground shadow-2xs"
+                        : "border border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    }`}
+                  >
+                    {idx + 1}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-border/70 pt-3">
+            <Button
+              type="button"
+              size="lg"
+              disabled={isPending}
+              onClick={handleSubmit}
+              className="h-11 w-full gap-2 rounded-xl text-xs font-semibold shadow-md shadow-primary/25 sm:text-sm"
+            >
+              <Send className="size-4 shrink-0" />
+              {isPending ? "Mengirim..." : "Kirim Jawaban (1x Kirim)"}
+            </Button>
+            <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+              <Lock className="size-3 text-primary" />
+              Dikunci permanen setelah dikirim
+            </p>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

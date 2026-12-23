@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { requireSessionUser } from "@/lib/auth/session";
@@ -49,33 +51,30 @@ async function PetunjukContent() {
 
   return (
     <AppShell user={user} activeSection="petunjuk">
-      <div className="max-w-3xl space-y-8">
-        <header className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Petunjuk Penggunaan
-          </h1>
-          <p className="text-base leading-7 text-muted-foreground">
-            Urutan belajar yang disarankan: Pretest → Petunjuk &amp; Tujuan →
-            Materi berurutan (beserta LKPD, Latihan, dan Tanya CHEM) → Kuis →
-            Evaluasi → Rangkuman &amp; Refleksi → Posttest → Angket Respons.
-          </p>
-        </header>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Panduan Belajar"
+          title="Petunjuk Penggunaan"
+          description="Urutan belajar yang disarankan: Pretest → Petunjuk & Tujuan → Materi berurutan (beserta LKPD, Latihan, dan Tanya CHEM) → Kuis → Evaluasi → Rangkuman & Refleksi → Posttest → Angket Respons."
+        />
 
-        <dl className="divide-y divide-border border-y border-border">
+        <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {GUIDE_ITEMS.map((item, idx) => (
             <div
               key={item.title}
-              className="grid gap-1 py-4 sm:grid-cols-[220px_1fr] sm:gap-6"
+              className="flex items-start gap-3.5 rounded-2xl border border-border bg-card p-5 shadow-sm"
             >
-              <dt className="text-sm font-semibold text-foreground">
-                <span className="mr-2 font-mono text-xs font-normal text-muted-foreground">
-                  0{idx + 1}
-                </span>
-                {item.title}
-              </dt>
-              <dd className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {item.desc}
-              </dd>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent font-mono text-xs font-bold text-primary">
+                0{idx + 1}
+              </span>
+              <div className="space-y-1">
+                <dt className="text-sm font-bold text-foreground sm:text-base">
+                  {item.title}
+                </dt>
+                <dd className="text-sm leading-relaxed text-muted-foreground">
+                  {item.desc}
+                </dd>
+              </div>
             </div>
           ))}
         </dl>
@@ -84,9 +83,10 @@ async function PetunjukContent() {
           <Button
             render={<Link href="/tujuan" />}
             size="lg"
-            className="h-10 px-4 text-sm font-medium"
+            className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm shadow-primary/25"
           >
             Lanjut ke Tujuan Pembelajaran
+            <ArrowRight className="size-4" />
           </Button>
         </div>
       </div>
@@ -98,7 +98,7 @@ export default function PetunjukPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat petunjuk...
         </div>
       }

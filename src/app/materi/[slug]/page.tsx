@@ -2,11 +2,20 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  ClipboardList,
+  PenLine,
+} from "lucide-react";
 import KonsepDasarMdx from "@/content/materi/konsep-dasar.mdx";
 import KcMdx from "@/content/materi/kc.mdx";
 import KpMdx from "@/content/materi/kp.mdx";
 import PergeseranMdx from "@/content/materi/pergeseran.mdx";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageHeader } from "@/components/layout/page-header";
 import { OfflineMaterialCache } from "@/components/materi/offline-material-cache";
 import { ProgressToggle } from "@/components/progress/progress-toggle";
 import { TanyaChemWidget } from "@/components/tutor/tanya-chem-widget";
@@ -51,8 +60,9 @@ async function MateriContent({
 
   const user = await requireSessionUser();
   const completedSlugs = await getUserProgressSlugs();
+  const completedSet = new Set(completedSlugs);
   const progressKey = `materi:${meta.slug}`;
-  const isCompleted = completedSlugs.includes(progressKey);
+  const isCompleted = completedSet.has(progressKey);
 
   const ContentComponent = MDX_BY_SLUG[meta.slug];
   const currentIndex = SUBMATERI_LIST.findIndex((s) => s.slug === meta.slug);
@@ -64,118 +74,212 @@ async function MateriContent({
 
   return (
     <AppShell user={user} activeSection="materi">
-      <div className="max-w-3xl space-y-8">
-        {/* Submateri switcher */}
+      <div className="space-y-6">
+        {/* Pemilih Submateri 4 Kolom Tanpa Scrollbar */}
         <nav
           aria-label="Daftar submateri"
-          className="flex gap-5 overflow-x-auto border-b border-border"
+          className="grid grid-cols-2 gap-2.5 lg:grid-cols-4"
         >
           {SUBMATERI_LIST.map((sub) => {
             const active = sub.slug === meta.slug;
+            const done = completedSet.has(`materi:${sub.slug}`);
             return (
               <Link
                 key={sub.slug}
                 href={`/materi/${sub.slug}`}
-                className={`-mb-px shrink-0 border-b-2 py-2.5 text-xs transition-colors sm:text-sm ${
+                className={`flex items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-left transition-all ${
                   active
-                    ? "border-foreground font-semibold text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
+                    ? "border-primary bg-card font-semibold text-primary shadow-md shadow-primary/10 ring-1 ring-primary/30"
+                    : "border-border bg-card/70 text-muted-foreground hover:border-primary/35 hover:bg-card hover:text-foreground"
                 }`}
               >
-                {sub.order}. {sub.shortTitle}
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-accent text-primary"
+                    }`}
+                  >
+                    0{sub.order}
+                  </span>
+                  <span className="truncate text-xs sm:text-sm">
+                    {sub.shortTitle}
+                  </span>
+                </div>
+                {done && (
+                  <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                )}
               </Link>
             );
           })}
         </nav>
 
-        {/* Header materi */}
-        <header className="space-y-2 border-b border-border pb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>
-              Submateri {meta.order} dari 4 · Indikator {meta.indicator}
-            </span>
+        {/* Header Materi */}
+        <PageHeader
+          eyebrow={`Submateri ${meta.order} dari 4 · Indikator ${meta.indicator}`}
+          title={meta.title}
+          description={meta.summary}
+          rightSlot={
             <OfflineMaterialCache slug={meta.slug} title={meta.title} />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {meta.title}
-          </h1>
-          <p className="text-base leading-7 text-muted-foreground">
-            {meta.summary}
-          </p>
-        </header>
-
-        {/* Konten MDX + KaTeX */}
-        <article data-materi-content>
-          <ContentComponent />
-        </article>
-
-        {/* Tanya CHEM */}
-        <TanyaChemWidget
-          pageContext={`Materi ${meta.order}: ${meta.title} (Indikator ${meta.indicator})`}
+          }
         />
 
-        {/* Progres & Tautan LKPD / Latihan */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <ProgressToggle
-            itemSlug={progressKey}
-            initialCompleted={isCompleted}
-            revalidateTarget={`/materi/${meta.slug}`}
-          />
-          <div className="flex flex-wrap gap-2">
-            {meta.lkpdNo && (
-              <Button
-                render={<Link href={`/lkpd/${meta.lkpdNo}`} />}
-                variant="outline"
-                size="sm"
-                className="h-9 px-3 text-xs sm:text-sm"
-              >
-                Buka LKPD {meta.lkpdNo}
-              </Button>
-            )}
-            <Button
-              render={<Link href={`/latihan/${meta.slug}`} />}
-              variant="outline"
-              size="sm"
-              className="h-9 px-3 text-xs sm:text-sm"
+        {/* Layout 2 Kolom Desktop: Artikel Kiri + Panel Pendamping Kanan */}
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+          {/* Kolom Artikel Utama */}
+          <div className="space-y-6">
+            <article
+              data-materi-content
+              className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 lg:p-10"
             >
-              Latihan Submateri
-            </Button>
+              <ContentComponent />
+            </article>
+
+            {/* Navigasi Sebelumnya / Selanjutnya */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {prevSub ? (
+                <Link
+                  href={`/materi/${prevSub.slug}`}
+                  className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-2xs transition-all hover:border-primary/40 hover:shadow-md"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+                    <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">
+                      Submateri Sebelumnya
+                    </p>
+                    <p className="truncate text-sm font-bold text-foreground">
+                      {prevSub.shortTitle}
+                    </p>
+                  </div>
+                </Link>
+              ) : (
+                <Link
+                  href="/peta-konsep"
+                  className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-2xs transition-all hover:border-primary/40 hover:shadow-md"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+                    <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Kembali</p>
+                    <p className="text-sm font-bold text-foreground">
+                      Peta Konsep
+                    </p>
+                  </div>
+                </Link>
+              )}
+
+              {nextSub ? (
+                <Link
+                  href={`/materi/${nextSub.slug}`}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary p-4 text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-primary-foreground/75">
+                      Submateri Selanjutnya
+                    </p>
+                    <p className="truncate text-sm font-bold">
+                      {nextSub.shortTitle}
+                    </p>
+                  </div>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              ) : (
+                <Link
+                  href="/rangkuman"
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary p-4 text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5"
+                >
+                  <div>
+                    <p className="text-[11px] text-primary-foreground/75">
+                      Tahap Berikutnya
+                    </p>
+                    <p className="text-sm font-bold">Rangkuman Materi</p>
+                  </div>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Navigasi Sebelumnya / Selanjutnya */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-sm">
-          {prevSub ? (
-            <Link
-              href={`/materi/${prevSub.slug}`}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              ← {prevSub.shortTitle}
-            </Link>
-          ) : (
-            <Link
-              href="/peta-konsep"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              ← Peta Konsep
-            </Link>
-          )}
+          {/* Panel Pendamping Kanan (Sticky di Desktop) */}
+          <aside className="space-y-4 xl:sticky xl:top-24">
+            <div className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Status &amp; Kegiatan Terkait
+              </p>
+              <div className="flex flex-col gap-2.5">
+                <ProgressToggle
+                  itemSlug={progressKey}
+                  initialCompleted={isCompleted}
+                  revalidateTarget={`/materi/${meta.slug}`}
+                />
+                {meta.lkpdNo && (
+                  <Button
+                    render={<Link href={`/lkpd/${meta.lkpdNo}`} />}
+                    variant="outline"
+                    size="lg"
+                    className="h-10 w-full justify-start gap-2.5 rounded-xl px-4 text-sm font-semibold"
+                  >
+                    <ClipboardList className="size-4 text-primary" />
+                    Kerjakan LKPD {meta.lkpdNo}
+                  </Button>
+                )}
+                <Button
+                  render={<Link href={`/latihan/${meta.slug}`} />}
+                  variant="outline"
+                  size="lg"
+                  className="h-10 w-full justify-start gap-2.5 rounded-xl px-4 text-sm font-semibold"
+                >
+                  <PenLine className="size-4 text-primary" />
+                  Latihan {meta.shortTitle}
+                </Button>
+              </div>
+            </div>
 
-          {nextSub ? (
-            <Link
-              href={`/materi/${nextSub.slug}`}
-              className="font-medium text-foreground hover:text-primary hover:underline"
-            >
-              {nextSub.shortTitle} →
-            </Link>
-          ) : (
-            <Link
-              href="/rangkuman"
-              className="font-medium text-foreground hover:text-primary hover:underline"
-            >
-              Rangkuman →
-            </Link>
-          )}
+            <TanyaChemWidget
+              pageContext={`Materi ${meta.order}: ${meta.title} (Indikator ${meta.indicator})`}
+            />
+
+            <div className="space-y-2.5 rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Peta Progres Submateri
+              </p>
+              <ul className="space-y-2 text-xs">
+                {SUBMATERI_LIST.map((s) => {
+                  const done = completedSet.has(`materi:${s.slug}`);
+                  const current = s.slug === meta.slug;
+                  return (
+                    <li key={s.slug}>
+                      <Link
+                        href={`/materi/${s.slug}`}
+                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors ${
+                          current
+                            ? "bg-accent font-semibold text-primary"
+                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        }`}
+                      >
+                        {done ? (
+                          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                        ) : (
+                          <Circle className="size-4 shrink-0" />
+                        )}
+                        <span className="truncate">
+                          {s.order}. {s.shortTitle}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </aside>
         </div>
       </div>
     </AppShell>
@@ -190,7 +294,7 @@ export default function MateriSlugPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-7xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat materi...
         </div>
       }

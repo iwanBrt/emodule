@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { TesManager } from "@/components/admin/tes-manager";
+import { AdminPageHeader } from "@/components/admin/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireSessionUser } from "@/lib/auth/session";
 import type { TestType } from "@/lib/instruments/actions";
@@ -80,25 +80,13 @@ async function AdminTesContent() {
   }
 
   return (
-    <AppShell user={user} activeSection="admin">
-      <div className="space-y-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Kontrol Tes Penelitian
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Kelola jadwal buka/tutup tryout, pretest, dan posttest serta
-              pemilihan 20 butir soal valid.
-            </p>
-          </div>
-          <Link
-            href="/admin"
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            ← Panel Admin
-          </Link>
-        </div>
+    <AppShell user={user} activeSection="admin-tes">
+      <div className="space-y-6">
+        <AdminPageHeader
+          title="Kontrol Tes Penelitian"
+          description={<>Kelola jadwal buka/tutup tryout, pretest, dan posttest serta
+              pemilihan 20 butir soal valid.</>}
+        />
 
         <TesManager testSets={testSets} tryoutQuestions={tryoutQuestions} />
       </div>

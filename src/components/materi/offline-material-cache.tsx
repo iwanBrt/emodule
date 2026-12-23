@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { Wifi, WifiOff } from "lucide-react";
 
 interface OfflineMaterialCacheProps {
   slug: string;
@@ -55,11 +56,23 @@ export function OfflineMaterialCache({
 
   return (
     <span
-      className={`text-xs ${
-        isOnline ? "text-muted-foreground" : "font-medium text-amber-800"
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${
+        isOnline
+          ? "bg-white/70 text-muted-foreground ring-1 ring-border/70"
+          : "bg-amber-100 font-semibold text-amber-900"
       }`}
     >
-      {isOnline ? "Tersimpan luring" : "Mode luring aktif"}
+      {isOnline ? (
+        <>
+          <Wifi className="size-3 text-primary" />
+          Tersimpan luring
+        </>
+      ) : (
+        <>
+          <WifiOff className="size-3" />
+          Mode luring aktif
+        </>
+      )}
     </span>
   );
 }

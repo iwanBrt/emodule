@@ -17,6 +17,7 @@ import {
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { TestType } from "@/lib/instruments/actions";
+import { parseSessionFromPageSlug } from "@/lib/tutor/sessions";
 
 export async function createClassAction(payload: {
   name: string;
@@ -220,6 +221,7 @@ export interface AdminAnalyticsPayload {
     posttest: number | null;
     nGain: number | null;
     nGainCategory: string;
+    aiQuestionCount: number;
   }[];
   tTest: ReturnType<typeof calculateOneSampleTTest>;
   shapiroWilk: ReturnType<typeof calculateShapiroWilk>;
@@ -240,6 +242,20 @@ export interface AdminAnalyticsPayload {
     totalScore: number;
     maxScore: number;
     result: ReturnType<typeof calculateFeasibilityOrResponse>;
+  };
+  aiUsage: {
+    totalQuestions: number;
+    activeStudentCount: number;
+    reportedCount: number;
+    recentLogs: {
+      id: string;
+      userCode: string;
+      pageSlug: string;
+      question: string;
+      answer: string;
+      reported: boolean;
+      createdAt: string;
+    }[];
   };
 }
 
@@ -273,6 +289,12 @@ export async function getAdminAnalyticsData(): Promise<AdminAnalyticsPayload> {
         maxScore: 0,
         result: calculateFeasibilityOrResponse(0, 0, "Praktis"),
       },
+      aiUsage: {
+        totalQuestions: 0,
+        activeStudentCount: 0,
+        reportedCount: 0,
+        recentLogs: [],
+      },
     };
   }
 
@@ -286,6 +308,7 @@ export async function getAdminAnalyticsData(): Promise<AdminAnalyticsPayload> {
     { data: students },
     { data: validations },
     { data: surveys },
+    { data: aiLogs },
   ] = await Promise.all([
     admin
       .from("questions")
@@ -305,6 +328,11 @@ export async function getAdminAnalyticsData(): Promise<AdminAnalyticsPayload> {
       .order("code", { ascending: true }),
     admin.from("validations").select("validator_id, type, score"),
     admin.from("survey_responses").select("user_id, score"),
+    admin
+      .from("ai_logs")
+      .select("id, user_id, page_slug, question, answer, reported, created_at, users(code, role)")
+      .order("created_at", { ascending: false })
+      .limit(300),
   ]);
 
   const testSetByType = new Map<string, string>();
@@ -385,6 +413,11 @@ export async function getAdminAnalyticsData(): Promise<AdminAnalyticsPayload> {
       postByUser.set(att.user_id, numericScore);
   }
 
+  const aiCountByUser = new Map<string, number>();
+  for (const log of aiLogs ?? []) {
+    aiCountByUser.set(log.user_id, (aiCountByUser.get(log.user_id) ?? 0) + 1);
+  }
+
   const studentRows = (students ?? []).map((s) => {
     const cls = Array.isArray(s.classes) ? s.classes[0] : s.classes;
     const pre = preByUser.get(s.id) ?? null;
@@ -399,6 +432,7 @@ export async function getAdminAnalyticsData(): Promise<AdminAnalyticsPayload> {
       posttest: post,
       nGain: gain?.nGain ?? null,
       nGainCategory: gain?.category ?? "-",
+      aiQuestionCount: aiCountByUser.get(s.id) ?? 0,
     };
   });
 
@@ -453,6 +487,25 @@ export async function getAdminAnalyticsData(): Promise<AdminAnalyticsPayload> {
       totalScore: surveyTotal,
       maxScore: surveyMax,
       result: calculateFeasibilityOrResponse(surveyTotal, surveyMax, "Praktis"),
+    },
+    aiUsage: {
+      totalQuestions: (aiLogs ?? []).length,
+      activeStudentCount: studentRows.filter((s) => s.aiQuestionCount > 0)
+        .length,
+      reportedCount: (aiLogs ?? []).filter((l) => Boolean(l.reported)).length,
+      recentLogs: (aiLogs ?? []).slice(0, 50).map((l) => {
+        const u = Array.isArray(l.users) ? l.users[0] : l.users;
+        const parsedSlug = parseSessionFromPageSlug(l.page_slug);
+        return {
+          id: l.id,
+          userCode: u?.code ?? "ANON",
+          pageSlug: parsedSlug.pageContext,
+          question: l.question,
+          answer: l.answer,
+          reported: Boolean(l.reported),
+          createdAt: l.created_at,
+        };
+      }),
     },
   };
 }

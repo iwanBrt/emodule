@@ -1,6 +1,7 @@
 "use client";
 
 import Papa from "papaparse";
+import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +42,7 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
         posttest: r.posttest ?? "",
         n_gain: r.nGain ?? "tidak dapat dihitung",
         kategori_ngain: r.nGainCategory,
+        pertanyaan_tanya_chem: r.aiQuestionCount,
       }))
     );
   };
@@ -68,13 +70,27 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
     );
   };
 
+  const exportAiLogs = () => {
+    downloadCsv(
+      "log-interaksi-tanya-chem.csv",
+      data.aiUsage.recentLogs.map((l) => ({
+        waktu: l.createdAt,
+        kode_akun: l.userCode,
+        konteks_halaman: l.pageSlug,
+        pertanyaan: l.question,
+        jawaban_chem: l.answer,
+        dilaporkan_kurang_tepat: l.reported ? "Ya" : "Tidak",
+      }))
+    );
+  };
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {/* Strip Metrik Utama */}
-      <dl className="grid divide-y divide-border border-y border-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        <div className="py-4 lg:pr-5">
+      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <dt className="text-xs text-muted-foreground">Validasi Ahli Materi</dt>
-          <dd className="mt-1 text-2xl font-semibold text-foreground">
+          <dd className="mt-1 text-3xl font-bold tracking-tight text-primary">
             {data.validationMateri.result.percentage !== null
               ? `${data.validationMateri.result.percentage}%`
               : "—"}
@@ -85,9 +101,9 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
           </dd>
         </div>
 
-        <div className="py-4 lg:px-5">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <dt className="text-xs text-muted-foreground">Validasi Ahli Media</dt>
-          <dd className="mt-1 text-2xl font-semibold text-foreground">
+          <dd className="mt-1 text-3xl font-bold tracking-tight text-primary">
             {data.validationMedia.result.percentage !== null
               ? `${data.validationMedia.result.percentage}%`
               : "—"}
@@ -98,9 +114,9 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
           </dd>
         </div>
 
-        <div className="py-4 lg:px-5">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <dt className="text-xs text-muted-foreground">Respons Angket Siswa</dt>
-          <dd className="mt-1 text-2xl font-semibold text-foreground">
+          <dd className="mt-1 text-3xl font-bold tracking-tight text-primary">
             {data.surveySummary.result.percentage !== null
               ? `${data.surveySummary.result.percentage}%`
               : "—"}
@@ -111,22 +127,36 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
           </dd>
         </div>
 
-        <div className="py-4 lg:pl-5">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <dt className="text-xs text-muted-foreground">
             Reliabilitas Tryout (KR-20)
           </dt>
-          <dd className="mt-1 text-2xl font-semibold text-foreground">
+          <dd className="mt-1 text-3xl font-bold tracking-tight text-primary">
             {data.kr20.kr20 !== null ? data.kr20.kr20 : "—"}
           </dd>
           <dd className="mt-0.5 text-xs text-muted-foreground">
             {data.kr20.label} ({data.tryoutParticipantCount} peserta)
           </dd>
         </div>
+
+        <div className="rounded-2xl border border-primary/25 bg-accent/40 p-5 shadow-sm">
+          <dt className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+            <Sparkles className="size-3.5" />
+            Interaksi Tanya CHEM
+          </dt>
+          <dd className="mt-1 text-3xl font-bold tracking-tight text-primary">
+            {data.aiUsage.totalQuestions}
+          </dd>
+          <dd className="mt-0.5 text-xs text-muted-foreground">
+            {data.aiUsage.activeStudentCount} siswa aktif ·{" "}
+            {data.aiUsage.reportedCount} dilaporkan
+          </dd>
+        </div>
       </dl>
 
       {/* Uji Hipotesis & Normalitas */}
-      <section className="grid gap-6 border-b border-border pb-8 sm:grid-cols-2">
-        <div className="space-y-1.5">
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5 rounded-2xl border border-border bg-card p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-foreground">
             One-Sample t-test (KKTP 80, satu arah, α = 0,05)
           </h2>
@@ -143,7 +173,7 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
           </p>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 rounded-2xl border border-border bg-card p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-foreground">
             Uji Normalitas Shapiro-Wilk (Informasi Tambahan)
           </h2>
@@ -158,11 +188,11 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
       </section>
 
       {/* Rekap Per Siswa */}
-      <section className="space-y-3">
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-foreground">
-              Rekap Hasil Belajar &amp; N-Gain per Siswa
+              Rekap Hasil Belajar, N-Gain &amp; Aktivitas AI per Siswa
             </h2>
             <p className="text-xs text-muted-foreground">
               Nilai tes = benar/20 × 100. Pre = 100 ditandai tidak dapat
@@ -174,13 +204,13 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
             variant="outline"
             size="sm"
             onClick={exportPerStudent}
-            className="h-8 text-xs"
+            className="h-9 rounded-xl text-xs"
           >
             Ekspor CSV Siswa
           </Button>
         </div>
 
-        <div className="border-y border-border">
+        <div className="overflow-hidden rounded-xl border border-border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -190,13 +220,14 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
                 <TableHead>Posttest</TableHead>
                 <TableHead>N-Gain</TableHead>
                 <TableHead>Kategori</TableHead>
+                <TableHead>Tanya CHEM</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.studentRows.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     className="py-6 text-center text-muted-foreground"
                   >
                     Belum ada data siswa.
@@ -215,6 +246,89 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
                     <TableCell>{row.posttest ?? "—"}</TableCell>
                     <TableCell>{row.nGain ?? "—"}</TableCell>
                     <TableCell>{row.nGainCategory}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {row.aiQuestionCount}x
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </section>
+
+      {/* Log Interaksi Tanya CHEM */}
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">
+              Log Pertanyaan Tanya CHEM Terbaru (
+              {data.aiUsage.recentLogs.length})
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Memantau pertanyaan kimia siswa dan jawaban AI yang ditandai
+              kurang tepat.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={exportAiLogs}
+            className="h-9 rounded-xl text-xs"
+          >
+            Ekspor CSV Log AI
+          </Button>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-36">Waktu</TableHead>
+                <TableHead className="w-28">Akun</TableHead>
+                <TableHead className="w-44">Halaman</TableHead>
+                <TableHead>Pertanyaan Siswa</TableHead>
+                <TableHead className="w-24">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.aiUsage.recentLogs.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={5}
+                    className="py-6 text-center text-muted-foreground"
+                  >
+                    Belum ada log percakapan Tanya CHEM.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                data.aiUsage.recentLogs.slice(0, 15).map((log) => (
+                  <TableRow key={log.id}>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {new Date(log.createdAt).toLocaleString("id-ID", {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs font-semibold">
+                      {log.userCode}
+                    </TableCell>
+                    <TableCell className="max-w-[180px] truncate text-xs text-muted-foreground">
+                      {log.pageSlug}
+                    </TableCell>
+                    <TableCell className="max-w-md truncate text-sm">
+                      {log.question}
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {log.reported ? (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">
+                          Dilaporkan
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Normal</span>
+                      )}
+                    </TableCell>
                   </TableRow>
                 ))
               )}
@@ -224,7 +338,7 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
       </section>
 
       {/* Analisis Butir Tryout */}
-      <section className="space-y-3">
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-foreground">
@@ -240,13 +354,13 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
             variant="outline"
             size="sm"
             onClick={exportPerItem}
-            className="h-8 text-xs"
+            className="h-9 rounded-xl text-xs"
           >
             Ekspor CSV Butir
           </Button>
         </div>
 
-        <div className="border-y border-border">
+        <div className="overflow-hidden rounded-xl border border-border">
           <Table>
             <TableHeader>
               <TableRow>

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { RefleksiForm } from "@/components/activities/refleksi-form";
+import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireSessionUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -37,16 +38,12 @@ async function RefleksiContent() {
 
   return (
     <AppShell user={user} activeSection="refleksi">
-      <div className="max-w-3xl space-y-8">
-        <header className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Refleksi Belajar
-          </h1>
-          <p className="text-base text-muted-foreground">
-            Jawablah empat pertanyaan berikut setelah mempelajari materi
-            Kesetimbangan Kimia.
-          </p>
-        </header>
+      <div className="space-y-6">
+        <PageHeader
+          title={<>Refleksi Belajar</>}
+          description={<>Jawablah empat pertanyaan berikut setelah mempelajari materi
+            Kesetimbangan Kimia.</>}
+        />
 
         <RefleksiForm initialData={initialData} initialUpdatedAt={updatedAt} />
       </div>

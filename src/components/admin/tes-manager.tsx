@@ -131,22 +131,22 @@ export function TesManager({ testSets, tryoutQuestions }: TesManagerProps) {
   };
 
   return (
-    <div className="space-y-10">
-      <div className="grid divide-y divide-border border-y border-border md:grid-cols-3 md:divide-x md:divide-y-0">
+    <div className="space-y-6">
+      <div className="grid gap-5 md:grid-cols-3">
         {(["tryout", "pretest", "posttest"] as const).map((type) => {
           const row = sets[type];
           return (
-            <div key={type} className="space-y-4 py-6 md:px-5 first:md:pl-0 last:md:pr-0">
+            <div key={type} className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-base font-semibold text-foreground">
                     {LABELS[type].title}
                   </h2>
                   <span
-                    className={`font-mono text-xs ${
+                    className={`rounded-full px-2.5 py-1 font-mono text-[10px] ${
                       row.is_open
-                        ? "font-semibold text-primary"
-                        : "text-muted-foreground"
+                        ? "bg-primary/10 font-semibold text-primary"
+                        : "bg-muted text-muted-foreground"
                     }`}
                   >
                     {row.is_open ? "TERBUKA" : "TERTUTUP"}
@@ -168,7 +168,7 @@ export function TesManager({ testSets, tryoutQuestions }: TesManagerProps) {
                   defaultValue={row.duration_min ?? ""}
                   placeholder="Tanpa batas waktu"
                   onBlur={(e) => saveDuration(type, e.target.value)}
-                  className="h-9 text-sm"
+                  className="h-10 rounded-xl text-sm"
                 />
               </div>
 
@@ -177,7 +177,7 @@ export function TesManager({ testSets, tryoutQuestions }: TesManagerProps) {
                 variant={row.is_open ? "destructive" : "default"}
                 disabled={isPending}
                 onClick={() => toggleOpen(type)}
-                className="h-9 w-full text-xs font-medium"
+                className="h-10 w-full rounded-xl text-sm font-medium"
               >
                 {row.is_open ? "Tutup Tes" : "Buka Tes"}
               </Button>
@@ -187,7 +187,7 @@ export function TesManager({ testSets, tryoutQuestions }: TesManagerProps) {
       </div>
 
       {/* Pemilih 20 soal dari bank tryout 40 soal */}
-      <section className="space-y-4">
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-foreground">
@@ -217,13 +217,13 @@ export function TesManager({ testSets, tryoutQuestions }: TesManagerProps) {
             <code className="font-mono text-xs">npm run seed</code>.
           </p>
         ) : (
-          <div className="divide-y divide-border border-y border-border">
+          <div className="max-h-[32rem] divide-y divide-border overflow-y-auto rounded-xl border border-border">
             {tryoutQuestions.map((q) => {
               const checked = selectedPrePostIds.includes(q.id);
               return (
                 <label
                   key={q.id}
-                  className="flex cursor-pointer items-start gap-3 py-3 text-sm"
+                  className="flex cursor-pointer items-start gap-3 px-4 py-3 text-sm transition-colors hover:bg-accent/50"
                 >
                   <input
                     type="checkbox"

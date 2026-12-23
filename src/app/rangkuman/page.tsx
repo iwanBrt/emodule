@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProgressToggle } from "@/components/progress/progress-toggle";
+import { TanyaChemWidget } from "@/components/tutor/tanya-chem-widget";
 import { Button } from "@/components/ui/button";
 import { requireSessionUser } from "@/lib/auth/session";
 import { getUserProgressSlugs } from "@/lib/progress/actions";
@@ -28,20 +31,20 @@ async function RangkumanContent() {
 
   return (
     <AppShell user={user} activeSection="rangkuman">
-      <div className="max-w-3xl space-y-8">
-        <header className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Rangkuman
-          </h1>
-          <p className="text-base text-muted-foreground">
-            Tujuh poin inti materi Kesetimbangan Kimia.
-          </p>
-        </header>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Intisari Materi"
+          title="Rangkuman"
+          description="Tujuh poin inti materi Kesetimbangan Kimia yang perlu dikuasai."
+        />
 
-        <ol className="divide-y divide-border border-y border-border">
+        <ol className="grid gap-3.5 md:grid-cols-2">
           {SUMMARY_POINTS.map((point, index) => (
-            <li key={point} className="flex items-baseline gap-4 py-4">
-              <span className="shrink-0 font-mono text-xs text-muted-foreground">
+            <li
+              key={point}
+              className="flex items-start gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:items-center sm:p-5"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent font-mono text-xs font-bold text-primary">
                 0{index + 1}
               </span>
               <p className="text-base leading-7 text-foreground">{point}</p>
@@ -49,7 +52,9 @@ async function RangkumanContent() {
           ))}
         </ol>
 
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+        <TanyaChemWidget pageContext="Rangkuman Kesetimbangan Kimia" />
+
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <ProgressToggle
             itemSlug="rangkuman"
             initialCompleted={isCompleted}
@@ -60,9 +65,10 @@ async function RangkumanContent() {
             render={<Link href="/refleksi" />}
             variant="outline"
             size="lg"
-            className="h-10 px-4 text-sm font-medium"
+            className="h-10 gap-2 rounded-xl px-4 text-sm font-semibold"
           >
             Lanjut ke Refleksi Siswa
+            <ArrowRight className="size-4" />
           </Button>
         </div>
       </div>
@@ -74,7 +80,7 @@ export default function RangkumanPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat rangkuman...
         </div>
       }

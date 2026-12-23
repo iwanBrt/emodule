@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AngketForm } from "@/components/instruments/angket-form";
+import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireSessionUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -43,16 +44,12 @@ async function AngketContent() {
 
   return (
     <AppShell user={user} activeSection="angket">
-      <div className="max-w-3xl space-y-8">
-        <header className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Angket Respons Peserta Didik
-          </h1>
-          <p className="text-base text-muted-foreground">
-            Diisi setelah menyelesaikan posttest. Pilih skala yang paling sesuai
-            dengan pengalaman menggunakan e-modul.
-          </p>
-        </header>
+      <div className="space-y-6">
+        <PageHeader
+          title={<>Angket Respons Peserta Didik</>}
+          description={<>Diisi setelah menyelesaikan posttest. Pilih skala yang paling sesuai
+            dengan pengalaman menggunakan e-modul.</>}
+        />
 
         <AngketForm
           initialScores={initialScores}

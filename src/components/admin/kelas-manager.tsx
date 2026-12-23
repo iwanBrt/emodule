@@ -108,10 +108,10 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
   };
 
   return (
-    <div className="space-y-10">
-      <div className="grid gap-8 border-y border-border py-8 lg:grid-cols-2">
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-2">
         {/* Form Tambah Kelas */}
-        <section className="space-y-4">
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-foreground">
               Tambah Kelas
@@ -129,7 +129,7 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
                 onChange={(e) => setClassName(e.target.value)}
                 placeholder="Contoh: XI IPA 2"
                 required
-                className="h-10"
+                className="h-11 rounded-xl"
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -141,7 +141,7 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
                   onChange={(e) => setClassCode(e.target.value)}
                   placeholder="XI-IPA-2"
                   required
-                  className="h-10 uppercase"
+                  className="h-11 rounded-xl uppercase"
                 />
               </div>
               <div className="space-y-1">
@@ -150,18 +150,18 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
                   id="cls-year"
                   value={schoolYear}
                   onChange={(e) => setSchoolYear(e.target.value)}
-                  className="h-10"
+                  className="h-11 rounded-xl"
                 />
               </div>
             </div>
-            <Button type="submit" disabled={isPending} className="h-10 px-4">
+            <Button type="submit" disabled={isPending} className="h-11 rounded-xl px-4">
               Tambah Kelas
             </Button>
           </form>
         </section>
 
         {/* Form Tambah Akun Siswa */}
-        <section className="space-y-4">
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-foreground">
               Buat Akun Siswa
@@ -178,7 +178,7 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
                 id="stu-class"
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="h-11 rounded-xl w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 {classes.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -196,7 +196,7 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
                   onChange={(e) => setStudentCode(e.target.value)}
                   placeholder="SISWA-03"
                   required
-                  className="h-10 uppercase"
+                  className="h-11 rounded-xl uppercase"
                 />
               </div>
               <div className="space-y-1">
@@ -208,14 +208,14 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
                   placeholder="Minimal 6 karakter"
                   minLength={MIN_PIN_LENGTH}
                   required
-                  className="h-10"
+                  className="h-11 rounded-xl"
                 />
               </div>
             </div>
             <Button
               type="submit"
               disabled={isPending || classes.length === 0}
-              className="h-10 px-4"
+              className="h-11 rounded-xl px-4"
             >
               Buat Akun Siswa
             </Button>
@@ -224,11 +224,11 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
       </div>
 
       {/* Daftar Akun Siswa */}
-      <section className="space-y-3">
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
         <h2 className="text-base font-semibold text-foreground">
           Akun Siswa Terdaftar ({students.length})
         </h2>
-        <div className="border-y border-border">
+        <div className="overflow-hidden rounded-xl border border-border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -266,7 +266,7 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
       </section>
 
       {/* Hapus Data Pascapenelitian */}
-      <section className="space-y-3 border-t border-border pt-6">
+      <section className="space-y-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 sm:p-6">
         <h2 className="text-base font-semibold text-destructive">
           Hapus Data Siswa Pascapenelitian
         </h2>
@@ -282,14 +282,14 @@ export function KelasManager({ classes, students }: KelasManagerProps) {
             value={purgeText}
             onChange={(e) => setPurgeText(e.target.value)}
             placeholder="Ketik: HAPUS DATA PENELITIAN"
-            className="h-10"
+            className="h-11 rounded-xl"
           />
           <Button
             type="button"
             variant="destructive"
             disabled={isPending}
             onClick={handlePurge}
-            className="h-10 shrink-0 px-4"
+            className="h-11 rounded-xl shrink-0 px-4"
           >
             Hapus Data Siswa
           </Button>

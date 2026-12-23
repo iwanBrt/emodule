@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { CheckCircle2, Circle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { toggleProgressAction } from "@/lib/progress/actions";
@@ -44,16 +45,25 @@ export function ProgressToggle({
   return (
     <Button
       type="button"
-      variant={completed ? "secondary" : "default"}
+      variant={completed ? "outline" : "default"}
       size="lg"
       disabled={isPending}
       onClick={handleToggle}
-      className="h-10 px-4 text-sm font-medium"
+      className={`h-10 gap-2 rounded-xl px-4 text-sm font-semibold ${
+        completed
+          ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900"
+          : "shadow-sm shadow-primary/25"
+      }`}
     >
+      {completed ? (
+        <CheckCircle2 className="size-4 text-emerald-600" />
+      ) : (
+        <Circle className="size-4" />
+      )}
       {isPending
         ? "Menyimpan..."
         : completed
-          ? "Selesai Dipelajari ✓"
+          ? "Selesai Dipelajari"
           : label}
     </Button>
   );

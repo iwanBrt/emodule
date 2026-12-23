@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { KelasManager } from "@/components/admin/kelas-manager";
+import { AdminPageHeader } from "@/components/admin/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireSessionUser } from "@/lib/auth/session";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -47,24 +47,12 @@ async function AdminKelasContent() {
   }
 
   return (
-    <AppShell user={user} activeSection="admin">
-      <div className="space-y-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Kelas &amp; Akun Siswa
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Peta kode siswa ke nama asli disimpan peneliti di luar sistem.
-            </p>
-          </div>
-          <Link
-            href="/admin"
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            ← Panel Admin
-          </Link>
-        </div>
+    <AppShell user={user} activeSection="admin-kelas">
+      <div className="space-y-6">
+        <AdminPageHeader
+          title="Kelas & Akun Siswa"
+          description={<>Peta kode siswa ke nama asli disimpan peneliti di luar sistem.</>}
+        />
 
         <KelasManager classes={classes} students={students} />
       </div>

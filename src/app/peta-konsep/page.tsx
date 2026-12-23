@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AlertTriangle, ArrowRight, Network } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { requireSessionUser } from "@/lib/auth/session";
@@ -57,53 +59,72 @@ async function PetaKonsepContent() {
 
   return (
     <AppShell user={user} activeSection="peta-konsep">
-      <div className="max-w-3xl space-y-8">
-        <header className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Peta Konsep Kesetimbangan Kimia
-          </h1>
-          <p className="text-base text-muted-foreground">
-            Ringkasan struktur konsep dalam empat submateri. Pilih judul cabang
-            untuk membuka materi terkait.
-          </p>
-        </header>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Struktur Materi"
+          title="Peta Konsep Kesetimbangan Kimia"
+          description="Ringkasan struktur konsep dalam empat submateri. Pilih kartu cabang untuk langsung membuka materi terkait."
+        />
 
-        <div className="divide-y divide-border border-y border-border">
+        {/* Simpul inti */}
+        <div className="flex flex-col items-center">
+          <div className="inline-flex items-center gap-2.5 rounded-2xl border-2 border-primary bg-card px-5 py-3 text-sm font-bold text-foreground shadow-md shadow-primary/10 sm:text-base">
+            <Network className="size-4 text-primary" />
+            Kesetimbangan Kimia (Reaksi Reversibel · Sistem Tertutup)
+          </div>
+          <div className="h-5 w-0.5 bg-primary/30" />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
           {CONCEPT_BRANCHES.map((branch) => (
-            <div key={branch.code} className="py-5">
-              <div className="flex items-baseline gap-3">
-                <span className="font-mono text-xs text-muted-foreground">
-                  {branch.code}
-                </span>
-                <Link
-                  href={branch.href}
-                  className="text-base font-semibold text-foreground hover:text-primary hover:underline"
-                >
+            <Link
+              key={branch.code}
+              href={branch.href}
+              className="group flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-accent font-mono text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    {branch.code}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                    Buka materi
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+                <h2 className="text-base font-bold text-foreground">
                   {branch.title}
-                </Link>
+                </h2>
+                <ul className="space-y-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {branch.nodes.map((node) => (
+                    <li key={node} className="flex items-start gap-2">
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/70" />
+                      <span>{node}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-2 list-disc space-y-1 pl-11 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {branch.nodes.map((node) => (
-                  <li key={node}>{node}</li>
-                ))}
-              </ul>
-            </div>
+            </Link>
           ))}
         </div>
 
-        <p className="border-l-2 border-amber-500 pl-3.5 text-sm leading-relaxed text-muted-foreground">
-          <strong className="text-foreground">TODO-KONTEN:</strong> Diagram
-          grafis peta konsep final dari pengembang akan disematkan di halaman
-          ini setelah diverifikasi ahli media dan ahli materi.
-        </p>
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+          <p>
+            <strong>TODO-KONTEN:</strong> Diagram grafis peta konsep final dari
+            pengembang akan disematkan di halaman ini setelah diverifikasi ahli
+            media dan ahli materi.
+          </p>
+        </div>
 
         <div className="flex justify-end">
           <Button
             render={<Link href="/materi/konsep-dasar" />}
             size="lg"
-            className="h-10 px-4 text-sm font-medium"
+            className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold shadow-sm shadow-primary/25"
           >
             Mulai Submateri 1: Konsep Dasar
+            <ArrowRight className="size-4" />
           </Button>
         </div>
       </div>
@@ -115,7 +136,7 @@ export default function PetaKonsepPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-6 text-sm text-muted-foreground">
+        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
           Memuat peta konsep...
         </div>
       }
