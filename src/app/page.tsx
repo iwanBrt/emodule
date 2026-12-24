@@ -312,6 +312,7 @@ async function BerandaContent() {
               <Link
                 key={item.step}
                 href={item.href}
+                prefetch={false}
                 className="group flex items-start gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent font-mono text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">

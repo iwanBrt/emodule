@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Network } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import { requireSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Peta Konsep",
@@ -54,11 +52,9 @@ const CONCEPT_BRANCHES = [
   },
 ] as const;
 
-async function PetaKonsepContent() {
-  const user = await requireSessionUser();
-
+export default function PetaKonsepPage() {
   return (
-    <AppShell user={user} activeSection="peta-konsep">
+    <AppShell activeSection="peta-konsep">
       <div className="space-y-6">
         <PageHeader
           eyebrow="Struktur Materi"
@@ -129,19 +125,5 @@ async function PetaKonsepContent() {
         </div>
       </div>
     </AppShell>
-  );
-}
-
-export default function PetaKonsepPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
-          Memuat peta konsep...
-        </div>
-      }
-    >
-      <PetaKonsepContent />
-    </Suspense>
   );
 }

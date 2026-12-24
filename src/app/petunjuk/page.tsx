@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import { requireSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Petunjuk Penggunaan",
@@ -46,11 +44,9 @@ const GUIDE_ITEMS = [
   },
 ] as const;
 
-async function PetunjukContent() {
-  const user = await requireSessionUser();
-
+export default function PetunjukPage() {
   return (
-    <AppShell user={user} activeSection="petunjuk">
+    <AppShell activeSection="petunjuk">
       <div className="space-y-6">
         <PageHeader
           eyebrow="Panduan Belajar"
@@ -91,19 +87,5 @@ async function PetunjukContent() {
         </div>
       </div>
     </AppShell>
-  );
-}
-
-export default function PetunjukPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
-          Memuat petunjuk...
-        </div>
-      }
-    >
-      <PetunjukContent />
-    </Suspense>
   );
 }

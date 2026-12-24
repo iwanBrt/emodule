@@ -18,20 +18,21 @@ async function AngketContent() {
 
   if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
-    const { data: responses } = await supabase
-      .from("survey_responses")
-      .select("item_no, score")
-      .eq("user_id", user.id);
+    const [{ data: responses }, { data: comment }] = await Promise.all([
+      supabase
+        .from("survey_responses")
+        .select("item_no, score")
+        .eq("user_id", user.id),
+      supabase
+        .from("survey_comments")
+        .select("helpful, difficulty, suggestion")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
 
     for (const row of responses ?? []) {
       initialScores[row.item_no] = row.score;
     }
-
-    const { data: comment } = await supabase
-      .from("survey_comments")
-      .select("helpful, difficulty, suggestion")
-      .eq("user_id", user.id)
-      .maybeSingle();
 
     if (comment) {
       initialComments = {

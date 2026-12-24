@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -39,52 +40,58 @@ interface UserProfileRow {
     | null;
 }
 
+const loadCurrentSessionUser = cache(
+  async (): Promise<SessionUser | null> => {
+    await io();
+
+    if (!isSupabaseConfigured()) {
+      return null;
+    }
+
+    const supabase = await createServerSupabaseClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return null;
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("users")
+      .select(
+        "id, role, code, class_id, expert_type, classes(code, name, school_year)"
+      )
+      .eq("id", user.id)
+      .maybeSingle<UserProfileRow>();
+
+    if (profileError || !profile || !isValidUserRole(profile.role)) {
+      return null;
+    }
+
+    const classInfo = Array.isArray(profile.classes)
+      ? profile.classes[0] ?? null
+      : profile.classes;
+
+    return {
+      id: profile.id,
+      role: profile.role,
+      code: profile.code,
+      classId: profile.class_id,
+      classCode: classInfo?.code ?? null,
+      className: classInfo?.name ?? null,
+      schoolYear: classInfo?.school_year ?? null,
+      expertType:
+        profile.expert_type === "materi" || profile.expert_type === "media"
+          ? profile.expert_type
+          : null,
+    };
+  }
+);
+
 export async function getCurrentSessionUser(): Promise<SessionUser | null> {
-  await io();
-
-  if (!isSupabaseConfigured()) {
-    return null;
-  }
-
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    return null;
-  }
-
-  const { data: profile, error: profileError } = await supabase
-    .from("users")
-    .select(
-      "id, role, code, class_id, expert_type, classes(code, name, school_year)"
-    )
-    .eq("id", user.id)
-    .maybeSingle<UserProfileRow>();
-
-  if (profileError || !profile || !isValidUserRole(profile.role)) {
-    return null;
-  }
-
-  const classInfo = Array.isArray(profile.classes)
-    ? profile.classes[0] ?? null
-    : profile.classes;
-
-  return {
-    id: profile.id,
-    role: profile.role,
-    code: profile.code,
-    classId: profile.class_id,
-    classCode: classInfo?.code ?? null,
-    className: classInfo?.name ?? null,
-    schoolYear: classInfo?.school_year ?? null,
-    expertType:
-      profile.expert_type === "materi" || profile.expert_type === "media"
-        ? profile.expert_type
-        : null,
-  };
+  return loadCurrentSessionUser();
 }
 
 export async function requireSessionUser(

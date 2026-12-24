@@ -109,9 +109,7 @@ export function TanyaChemWidget({
 
   // Daftar sesi percakapan (tiap sesi berisi array messages kronologis)
   const [sessions, setSessions] = useState<ChemChatSession[]>([]);
-  const [activeSessionId, setActiveSessionId] = useState<string>(() =>
-    createChemSessionId()
-  );
+  const [activeSessionId, setActiveSessionId] = useState<string>("");
 
   const [historyScope, setHistoryScope] = useState<"all" | "page">("all");
   const [historyQuery, setHistoryQuery] = useState("");

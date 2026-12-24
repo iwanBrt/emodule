@@ -389,6 +389,7 @@ export function ValidasiForm({
               <li key={lnk.href}>
                 <Link
                   href={lnk.href}
+                  prefetch={false}
                   className="flex items-center justify-between rounded-xl border border-border/70 bg-background/70 px-3 py-2 font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent/50 hover:text-primary"
                 >
                   <span>{lnk.label}</span>

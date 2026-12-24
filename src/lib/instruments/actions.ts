@@ -114,21 +114,22 @@ export async function loadTestSession(
     };
   }
 
-  // Hanya ambil kolom aman (TANPA key & TANPA explanation)
-  const { data: rawQuestions } = await admin
-    .from("questions")
-    .select("id, number, stem, options")
-    .in("id", testSet.question_ids);
+  // Ambil soal aman (TANPA key & explanation) & jawaban tersimpan secara paralel
+  const [{ data: rawQuestions }, { data: savedRows }] = await Promise.all([
+    admin
+      .from("questions")
+      .select("id, number, stem, options")
+      .in("id", testSet.question_ids),
+    supabase
+      .from("answers")
+      .select("question_id, choice")
+      .eq("attempt_id", attempt.id),
+  ]);
 
   const safeQuestions = deterministicShuffle(
     (rawQuestions ?? []) as SafeTestQuestion[],
     `${user.id}:${testSet.id}`
   );
-
-  const { data: savedRows } = await supabase
-    .from("answers")
-    .select("question_id, choice")
-    .eq("attempt_id", attempt.id);
 
   const savedChoices: Record<string, string> = {};
   for (const row of savedRows ?? []) {
@@ -234,20 +235,18 @@ export async function submitTestAttemptAction(
   }
 
   const questionIds = testSet?.question_ids ?? [];
-  const { data: keys } = await admin
-    .from("questions")
-    .select("id, key")
-    .in("id", questionIds);
+  const [{ data: keys }, { data: studentAnswers }] = await Promise.all([
+    admin.from("questions").select("id, key").in("id", questionIds),
+    admin
+      .from("answers")
+      .select("question_id, choice")
+      .eq("attempt_id", attempt.id),
+  ]);
 
   const keyMap = new Map<string, string>();
   for (const row of keys ?? []) {
     keyMap.set(row.id, row.key.trim().toUpperCase());
   }
-
-  const { data: studentAnswers } = await admin
-    .from("answers")
-    .select("question_id, choice")
-    .eq("attempt_id", attempt.id);
 
   let correctCount = 0;
   const gradedUpdates: {
@@ -332,23 +331,23 @@ export async function saveSurveyAction(payload: {
     };
   }
 
-  const { error: respError } = await supabase
-    .from("survey_responses")
-    .upsert(rows, { onConflict: "user_id,item_no" });
+  const [{ error: respError }, { error: commentError }] = await Promise.all([
+    supabase
+      .from("survey_responses")
+      .upsert(rows, { onConflict: "user_id,item_no" }),
+    supabase.from("survey_comments").upsert(
+      {
+        user_id: user.id,
+        helpful: payload.helpful.trim(),
+        difficulty: payload.difficulty.trim(),
+        suggestion: payload.suggestion.trim(),
+        updated_at: now,
+      },
+      { onConflict: "user_id" }
+    ),
+  ]);
 
   if (respError) return { ok: false, error: respError.message };
-
-  const { error: commentError } = await supabase.from("survey_comments").upsert(
-    {
-      user_id: user.id,
-      helpful: payload.helpful.trim(),
-      difficulty: payload.difficulty.trim(),
-      suggestion: payload.suggestion.trim(),
-      updated_at: now,
-    },
-    { onConflict: "user_id" }
-  );
-
   if (commentError) return { ok: false, error: commentError.message };
 
   revalidatePath("/angket");
@@ -390,15 +389,11 @@ export async function saveValidationAction(payload: {
     };
   }
 
-  const { error: valError } = await supabase
-    .from("validations")
-    .upsert(rows, { onConflict: "validator_id,type,item_no" });
-
-  if (valError) return { ok: false, error: valError.message };
-
-  const { error: sumError } = await supabase
-    .from("validation_summaries")
-    .upsert(
+  const [{ error: valError }, { error: sumError }] = await Promise.all([
+    supabase
+      .from("validations")
+      .upsert(rows, { onConflict: "validator_id,type,item_no" }),
+    supabase.from("validation_summaries").upsert(
       {
         validator_id: user.id,
         validator_name: payload.validatorName.trim(),
@@ -409,8 +404,10 @@ export async function saveValidationAction(payload: {
         updated_at: new Date().toISOString(),
       },
       { onConflict: "validator_id" }
-    );
+    ),
+  ]);
 
+  if (valError) return { ok: false, error: valError.message };
   if (sumError) return { ok: false, error: sumError.message };
 
   revalidatePath("/validasi");

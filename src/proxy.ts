@@ -39,22 +39,17 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verifikasi JWT lokal & segarkan cookie sesi tanpa round-trip Postgres.
+  // Pengecekan hak akses ketat (RBAC) dilakukan di halaman/server action terkait.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims as
+    | { sub?: string; app_metadata?: { role?: unknown } }
+    | undefined;
 
   let role: UserRole | null = null;
-
-  if (user) {
-    const { data: profile } = await supabase
-      .from("users")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle<{ role: string }>();
-
-    if (profile && isValidUserRole(profile.role)) {
-      role = profile.role;
-    }
+  if (claims?.sub) {
+    const claimRole = claims.app_metadata?.role;
+    role = isValidUserRole(claimRole) ? claimRole : "siswa";
   }
 
   const decision = evaluateRouteAccess(pathname, role);

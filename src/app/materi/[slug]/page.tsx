@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Circle,
   ClipboardList,
   PenLine,
@@ -20,13 +18,11 @@ import { OfflineMaterialCache } from "@/components/materi/offline-material-cache
 import { ProgressToggle } from "@/components/progress/progress-toggle";
 import { TanyaChemWidget } from "@/components/tutor/tanya-chem-widget";
 import { Button } from "@/components/ui/button";
-import { requireSessionUser } from "@/lib/auth/session";
 import {
   getSubmateriBySlug,
   SUBMATERI_LIST,
   type SubmateriMeta,
 } from "@/lib/content/curriculum";
-import { getUserProgressSlugs } from "@/lib/progress/actions";
 
 const MDX_BY_SLUG: Record<SubmateriMeta["slug"], React.ComponentType> = {
   "konsep-dasar": KonsepDasarMdx,
@@ -34,6 +30,10 @@ const MDX_BY_SLUG: Record<SubmateriMeta["slug"], React.ComponentType> = {
   kp: KpMdx,
   pergeseran: PergeseranMdx,
 };
+
+export function generateStaticParams() {
+  return SUBMATERI_LIST.map((sub) => ({ slug: sub.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -47,7 +47,7 @@ export async function generateMetadata({
   };
 }
 
-async function MateriContent({
+export default async function MateriSlugPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -58,12 +58,7 @@ async function MateriContent({
     notFound();
   }
 
-  const user = await requireSessionUser();
-  const completedSlugs = await getUserProgressSlugs();
-  const completedSet = new Set(completedSlugs);
   const progressKey = `materi:${meta.slug}`;
-  const isCompleted = completedSet.has(progressKey);
-
   const ContentComponent = MDX_BY_SLUG[meta.slug];
   const currentIndex = SUBMATERI_LIST.findIndex((s) => s.slug === meta.slug);
   const prevSub = currentIndex > 0 ? SUBMATERI_LIST[currentIndex - 1] : null;
@@ -73,16 +68,15 @@ async function MateriContent({
       : null;
 
   return (
-    <AppShell user={user} activeSection="materi">
+    <AppShell activeSection="materi">
       <div className="space-y-6">
-        {/* Pemilih Submateri 4 Kolom Tanpa Scrollbar */}
+        {/* Pemilih Submateri 4 Kolom */}
         <nav
           aria-label="Daftar submateri"
           className="grid grid-cols-2 gap-2.5 lg:grid-cols-4"
         >
           {SUBMATERI_LIST.map((sub) => {
             const active = sub.slug === meta.slug;
-            const done = completedSet.has(`materi:${sub.slug}`);
             return (
               <Link
                 key={sub.slug}
@@ -107,9 +101,6 @@ async function MateriContent({
                     {sub.shortTitle}
                   </span>
                 </div>
-                {done && (
-                  <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-                )}
               </Link>
             );
           })}
@@ -127,7 +118,6 @@ async function MateriContent({
 
         {/* Layout 2 Kolom Desktop: Artikel Kiri + Panel Pendamping Kanan */}
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-          {/* Kolom Artikel Utama */}
           <div className="space-y-6">
             <article
               data-materi-content
@@ -192,6 +182,7 @@ async function MateriContent({
               ) : (
                 <Link
                   href="/rangkuman"
+                  prefetch={false}
                   className="group flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary p-4 text-primary-foreground shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5"
                 >
                   <div>
@@ -208,7 +199,7 @@ async function MateriContent({
             </div>
           </div>
 
-          {/* Panel Pendamping Kanan (Sticky di Desktop) */}
+          {/* Panel Pendamping Kanan */}
           <aside className="space-y-4 xl:sticky xl:top-24">
             <div className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -217,12 +208,12 @@ async function MateriContent({
               <div className="flex flex-col gap-2.5">
                 <ProgressToggle
                   itemSlug={progressKey}
-                  initialCompleted={isCompleted}
+                  initialCompleted={false}
                   revalidateTarget={`/materi/${meta.slug}`}
                 />
                 {meta.lkpdNo && (
                   <Button
-                    render={<Link href={`/lkpd/${meta.lkpdNo}`} />}
+                    render={<Link href={`/lkpd/${meta.lkpdNo}`} prefetch={false} />}
                     variant="outline"
                     size="lg"
                     className="h-10 w-full justify-start gap-2.5 rounded-xl px-4 text-sm font-semibold"
@@ -232,7 +223,7 @@ async function MateriContent({
                   </Button>
                 )}
                 <Button
-                  render={<Link href={`/latihan/${meta.slug}`} />}
+                  render={<Link href={`/latihan/${meta.slug}`} prefetch={false} />}
                   variant="outline"
                   size="lg"
                   className="h-10 w-full justify-start gap-2.5 rounded-xl px-4 text-sm font-semibold"
@@ -249,11 +240,10 @@ async function MateriContent({
 
             <div className="space-y-2.5 rounded-2xl border border-border bg-card p-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Peta Progres Submateri
+                Daftar Submateri
               </p>
               <ul className="space-y-2 text-xs">
                 {SUBMATERI_LIST.map((s) => {
-                  const done = completedSet.has(`materi:${s.slug}`);
                   const current = s.slug === meta.slug;
                   return (
                     <li key={s.slug}>
@@ -265,11 +255,7 @@ async function MateriContent({
                             : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                         }`}
                       >
-                        {done ? (
-                          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-                        ) : (
-                          <Circle className="size-4 shrink-0" />
-                        )}
+                        <Circle className="size-3.5 shrink-0" />
                         <span className="truncate">
                           {s.order}. {s.shortTitle}
                         </span>
@@ -283,23 +269,5 @@ async function MateriContent({
         </div>
       </div>
     </AppShell>
-  );
-}
-
-export default function MateriSlugPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-7xl items-center justify-center p-6 text-sm text-muted-foreground">
-          Memuat materi...
-        </div>
-      }
-    >
-      <MateriContent params={params} />
-    </Suspense>
   );
 }

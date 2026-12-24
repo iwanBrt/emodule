@@ -54,7 +54,7 @@ export type AppNavKey =
   | "admin-analisis";
 
 interface AppShellProps {
-  user: SessionUser;
+  user?: SessionUser | null;
   activeSection?: AppNavKey;
   hideModuleNav?: boolean;
   children: React.ReactNode;
@@ -65,6 +65,7 @@ interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  dynamic?: boolean;
 }
 
 const SISWA_NAV_GROUPS: { title: string; items: NavItem[] }[] = [
@@ -96,36 +97,41 @@ const SISWA_NAV_GROUPS: { title: string; items: NavItem[] }[] = [
         href: "/lkpd/2",
         label: "LKPD Kelompok",
         icon: ClipboardList,
+        dynamic: true,
       },
       {
         key: "latihan",
         href: "/latihan/konsep-dasar",
         label: "Latihan Soal",
         icon: PenLine,
+        dynamic: true,
       },
     ],
   },
   {
     title: "Evaluasi & Refleksi",
     items: [
-      { key: "kuis", href: "/kuis", label: "Kuis Interaktif", icon: Zap },
+      { key: "kuis", href: "/kuis", label: "Kuis Interaktif", icon: Zap, dynamic: true },
       {
         key: "evaluasi",
         href: "/evaluasi",
         label: "Evaluasi Akhir",
         icon: Award,
+        dynamic: true,
       },
       {
         key: "rangkuman",
         href: "/rangkuman",
         label: "Rangkuman",
         icon: FileText,
+        dynamic: true,
       },
       {
         key: "refleksi",
         href: "/refleksi",
         label: "Refleksi Diri",
         icon: MessageSquareHeart,
+        dynamic: true,
       },
     ],
   },
@@ -137,12 +143,14 @@ const SISWA_NAV_GROUPS: { title: string; items: NavItem[] }[] = [
         href: "/tes/pretest",
         label: "Pretest / Posttest",
         icon: CheckSquare,
+        dynamic: true,
       },
       {
         key: "angket",
         href: "/angket",
         label: "Angket Respons",
         icon: Sparkles,
+        dynamic: true,
       },
     ],
   },
@@ -326,21 +334,23 @@ export function AppShell({
   hideModuleNav = false,
   children,
 }: AppShellProps) {
+  const activeRole: UserRole = user?.role ?? "siswa";
   const roleLabel =
-    user.role === "validator" && user.expertType
+    user?.role === "validator" && user.expertType
       ? `${ROLE_LABELS.validator} · ${EXPERT_TYPE_LABELS[user.expertType]}`
-      : ROLE_LABELS[user.role];
+      : ROLE_LABELS[activeRole];
 
-  const initial = user.code.slice(0, 2).toUpperCase();
-  const homeHref = getDefaultHomeForRole(user.role);
-  const navGroups = getNavGroupsForRole(user.role);
+  const userCode = user?.code ?? "E-MODUL";
+  const initial = user ? user.code.slice(0, 2).toUpperCase() : "KK";
+  const homeHref = getDefaultHomeForRole(activeRole);
+  const navGroups = getNavGroupsForRole(activeRole);
   const flatItems = navGroups.flatMap((g) => g.items);
-  const brandMeta = ROLE_WORKSPACE_BADGE[user.role];
+  const brandMeta = ROLE_WORKSPACE_BADGE[activeRole];
 
   const isValidatorInspectingModule =
-    user.role === "validator" && activeSection !== "validasi";
+    activeRole === "validator" && activeSection !== "validasi";
   const isAdminPreviewingNonAdmin =
-    user.role === "admin" && !activeSection.startsWith("admin");
+    activeRole === "admin" && !activeSection.startsWith("admin");
 
   if (hideModuleNav) {
     return (
@@ -367,9 +377,9 @@ export function AppShell({
               </span>
               <span className="text-xs">
                 <strong className="font-semibold text-foreground">
-                  {user.code}
+                  {userCode}
                 </strong>
-                {user.classCode ? ` · ${user.classCode}` : ""}
+                {user?.classCode ? ` · ${user.classCode}` : ""}
               </span>
             </div>
           </div>
@@ -393,9 +403,9 @@ export function AppShell({
             className="group flex items-center gap-3 rounded-2xl bg-gradient-to-br from-primary/12 via-accent/60 to-transparent p-3 ring-1 ring-primary/15 transition-all hover:ring-primary/35"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/30 transition-transform group-hover:scale-105">
-              {user.role === "admin" ? (
+              {activeRole === "admin" ? (
                 <LayoutDashboard className="size-5" />
-              ) : user.role === "validator" ? (
+              ) : activeRole === "validator" ? (
                 <ShieldCheck className="size-5" />
               ) : (
                 <FlaskConical className="size-5" />
@@ -430,6 +440,7 @@ export function AppShell({
                     <Link
                       key={item.key}
                       href={item.href}
+                      prefetch={item.dynamic || activeRole !== "siswa" ? false : undefined}
                       className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all ${
                         active
                           ? "bg-primary font-semibold text-primary-foreground shadow-sm shadow-primary/25"
@@ -459,8 +470,8 @@ export function AppShell({
               </span>
               <div className="min-w-0 leading-tight">
                 <p className="truncate text-xs font-bold text-foreground">
-                  {user.code}
-                  {user.classCode ? ` · ${user.classCode}` : ""}
+                  {userCode}
+                  {user?.classCode ? ` · ${user.classCode}` : ""}
                 </p>
                 <p className="truncate text-[11px] text-muted-foreground">
                   {roleLabel}
@@ -514,8 +525,8 @@ export function AppShell({
                   {initial}
                 </span>
                 <span className="text-xs font-semibold text-foreground">
-                  {user.code}
-                  {user.classCode ? (
+                  {userCode}
+                  {user?.classCode ? (
                     <span className="font-normal text-muted-foreground">
                       {" "}
                       · {user.classCode}
@@ -548,6 +559,7 @@ export function AppShell({
                 <Link
                   key={item.key}
                   href={item.href}
+                  prefetch={item.dynamic || activeRole !== "siswa" ? false : undefined}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
                     active
                       ? "bg-primary font-semibold text-primary-foreground shadow-xs"

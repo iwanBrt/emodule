@@ -98,21 +98,24 @@ const RESEARCH_WORKFLOW = [
 
 async function AdminContent() {
   const user = await requireSessionUser(["admin"]);
-  const analytics = await getAdminAnalyticsData();
-
-  let classCount = 0;
   const testStatus: Record<TestType, { isOpen: boolean; count: number }> = {
     tryout: { isOpen: false, count: 0 },
     pretest: { isOpen: false, count: 0 },
     posttest: { isOpen: false, count: 0 },
   };
 
+  let classCount = 0;
+  let analytics: Awaited<ReturnType<typeof getAdminAnalyticsData>>;
+
   if (isSupabaseConfigured()) {
     const admin = createAdminSupabaseClient();
-    const [{ count: clsCount }, { data: sets }] = await Promise.all([
-      admin.from("classes").select("id", { count: "exact", head: true }),
-      admin.from("test_sets").select("type, is_open, question_ids"),
-    ]);
+    const [analyticsResult, { count: clsCount }, { data: sets }] =
+      await Promise.all([
+        getAdminAnalyticsData(),
+        admin.from("classes").select("id", { count: "exact", head: true }),
+        admin.from("test_sets").select("type, is_open, question_ids"),
+      ]);
+    analytics = analyticsResult;
     classCount = clsCount ?? 0;
     for (const row of sets ?? []) {
       const t = row.type as TestType;
@@ -123,6 +126,8 @@ async function AdminContent() {
         };
       }
     }
+  } else {
+    analytics = await getAdminAnalyticsData();
   }
 
   const studentCount = analytics.studentRows.length;
@@ -305,6 +310,7 @@ async function AdminContent() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={false}
                   className="group flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
                 >
                   <div className="space-y-3">

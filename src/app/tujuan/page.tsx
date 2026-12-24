@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Compass, HelpCircle, Target } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import { requireSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Capaian & Tujuan Pembelajaran",
@@ -45,11 +43,9 @@ const SPARK_QUESTIONS = [
   "Bagaimana cara menentukan nilai tetapan kesetimbangan (Kc dan Kp) dari data percobaan?",
 ] as const;
 
-async function TujuanContent() {
-  const user = await requireSessionUser();
-
+export default function TujuanPage() {
   return (
-    <AppShell user={user} activeSection="tujuan">
+    <AppShell activeSection="tujuan">
       <div className="space-y-6">
         <PageHeader
           eyebrow="Kurikulum Merdeka · Fase F (Kelas XI)"
@@ -149,19 +145,5 @@ async function TujuanContent() {
         </div>
       </div>
     </AppShell>
-  );
-}
-
-export default function TujuanPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center justify-center p-6 text-sm text-muted-foreground">
-          Memuat tujuan pembelajaran...
-        </div>
-      }
-    >
-      <TujuanContent />
-    </Suspense>
   );
 }

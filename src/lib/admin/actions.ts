@@ -1,7 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { buildSiswaEmail, MIN_PIN_LENGTH } from "@/lib/auth/constants";
+import {
+  buildSiswaEmail,
+  buildValidatorEmail,
+  MIN_PIN_LENGTH,
+  type ExpertType,
+} from "@/lib/auth/constants";
 import { requireSessionUser } from "@/lib/auth/session";
 import {
   calculateDifficulty,
@@ -45,6 +50,7 @@ export async function createClassAction(payload: {
   });
 
   if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin");
   revalidatePath("/admin/kelas");
   return { ok: true };
 }
@@ -103,7 +109,267 @@ export async function createStudentAccountAction(payload: {
     return { ok: false, error: profileErr.message };
   }
 
+  revalidatePath("/admin");
   revalidatePath("/admin/kelas");
+  return { ok: true };
+}
+
+export async function updateStudentAccountAction(payload: {
+  id: string;
+  classId: string;
+  classCode: string;
+  studentCode: string;
+  newPin?: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  await requireSessionUser(["admin"]);
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  const studentCode = payload.studentCode.trim().toUpperCase();
+  const newPin = (payload.newPin ?? "").trim();
+
+  if (studentCode.length < 2) {
+    return { ok: false, error: "Kode siswa minimal 2 karakter." };
+  }
+  if (newPin.length > 0 && newPin.length < MIN_PIN_LENGTH) {
+    return {
+      ok: false,
+      error: `PIN baru minimal ${MIN_PIN_LENGTH} karakter.`,
+    };
+  }
+
+  const email = buildSiswaEmail(payload.classCode, studentCode);
+  const admin = createAdminSupabaseClient();
+
+  const authUpdate: {
+    email: string;
+    email_confirm: boolean;
+    password?: string;
+    app_metadata: { role: string; code: string };
+  } = {
+    email,
+    email_confirm: true,
+    app_metadata: { role: "siswa", code: studentCode },
+  };
+  if (newPin.length > 0) {
+    authUpdate.password = newPin;
+  }
+
+  const { error: authErr } = await admin.auth.admin.updateUserById(
+    payload.id,
+    authUpdate
+  );
+  if (authErr) {
+    return { ok: false, error: authErr.message };
+  }
+
+  const { error: profileErr } = await admin
+    .from("users")
+    .update({
+      code: studentCode,
+      class_id: payload.classId,
+    })
+    .eq("id", payload.id)
+    .eq("role", "siswa");
+
+  if (profileErr) {
+    return { ok: false, error: profileErr.message };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/kelas");
+  return { ok: true };
+}
+
+export async function deleteStudentAccountAction(
+  userId: string
+): Promise<{ ok: boolean; error?: string }> {
+  await requireSessionUser(["admin"]);
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  const admin = createAdminSupabaseClient();
+  const { data: target } = await admin
+    .from("users")
+    .select("id, role")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (!target || target.role !== "siswa") {
+    return { ok: false, error: "Akun siswa tidak ditemukan." };
+  }
+
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/kelas");
+  revalidatePath("/admin/analisis");
+  return { ok: true };
+}
+
+export async function createValidatorAccountAction(payload: {
+  code: string;
+  expertType: ExpertType;
+  password: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  await requireSessionUser(["admin"]);
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  const code = payload.code.trim().toUpperCase();
+  const password = payload.password.trim();
+
+  if (code.length < 3) {
+    return { ok: false, error: "Kode validator minimal 3 karakter." };
+  }
+  if (payload.expertType !== "materi" && payload.expertType !== "media") {
+    return { ok: false, error: "Bidang keahlian harus Materi atau Media." };
+  }
+  if (password.length < MIN_PIN_LENGTH) {
+    return {
+      ok: false,
+      error: `Kata sandi validator minimal ${MIN_PIN_LENGTH} karakter.`,
+    };
+  }
+
+  const email = buildValidatorEmail(code);
+  const admin = createAdminSupabaseClient();
+
+  const { data: created, error: authErr } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    app_metadata: { role: "validator", code },
+  });
+
+  if (authErr || !created.user) {
+    return {
+      ok: false,
+      error: authErr?.message ?? "Gagal membuat akun auth validator.",
+    };
+  }
+
+  const { error: profileErr } = await admin.from("users").insert({
+    id: created.user.id,
+    role: "validator",
+    code,
+    class_id: null,
+    expert_type: payload.expertType,
+  });
+
+  if (profileErr) {
+    await admin.auth.admin.deleteUser(created.user.id);
+    return { ok: false, error: profileErr.message };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/kelas");
+  return { ok: true };
+}
+
+export async function updateValidatorAccountAction(payload: {
+  id: string;
+  code: string;
+  expertType: ExpertType;
+  newPassword?: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  await requireSessionUser(["admin"]);
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  const code = payload.code.trim().toUpperCase();
+  const newPassword = (payload.newPassword ?? "").trim();
+
+  if (code.length < 3) {
+    return { ok: false, error: "Kode validator minimal 3 karakter." };
+  }
+  if (payload.expertType !== "materi" && payload.expertType !== "media") {
+    return { ok: false, error: "Bidang keahlian harus Materi atau Media." };
+  }
+  if (newPassword.length > 0 && newPassword.length < MIN_PIN_LENGTH) {
+    return {
+      ok: false,
+      error: `Kata sandi baru minimal ${MIN_PIN_LENGTH} karakter.`,
+    };
+  }
+
+  const email = buildValidatorEmail(code);
+  const admin = createAdminSupabaseClient();
+
+  const authUpdate: {
+    email: string;
+    email_confirm: boolean;
+    password?: string;
+    app_metadata: { role: string; code: string };
+  } = {
+    email,
+    email_confirm: true,
+    app_metadata: { role: "validator", code },
+  };
+  if (newPassword.length > 0) {
+    authUpdate.password = newPassword;
+  }
+
+  const { error: authErr } = await admin.auth.admin.updateUserById(
+    payload.id,
+    authUpdate
+  );
+  if (authErr) {
+    return { ok: false, error: authErr.message };
+  }
+
+  const { error: profileErr } = await admin
+    .from("users")
+    .update({
+      code,
+      expert_type: payload.expertType,
+    })
+    .eq("id", payload.id)
+    .eq("role", "validator");
+
+  if (profileErr) {
+    return { ok: false, error: profileErr.message };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/kelas");
+  return { ok: true };
+}
+
+export async function deleteValidatorAccountAction(
+  userId: string
+): Promise<{ ok: boolean; error?: string }> {
+  await requireSessionUser(["admin"]);
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  const admin = createAdminSupabaseClient();
+  const { data: target } = await admin
+    .from("users")
+    .select("id, role")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (!target || target.role !== "validator") {
+    return { ok: false, error: "Akun validator tidak ditemukan." };
+  }
+
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/kelas");
+  revalidatePath("/admin/analisis");
   return { ok: true };
 }
 

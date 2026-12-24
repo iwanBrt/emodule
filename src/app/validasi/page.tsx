@@ -46,21 +46,22 @@ async function ValidasiContent({
 
   if (isSupabaseConfigured() && user.role === "validator") {
     const supabase = await createServerSupabaseClient();
-    const { data: valRows } = await supabase
-      .from("validations")
-      .select("item_no, score")
-      .eq("validator_id", user.id)
-      .eq("type", activeType);
+    const [{ data: valRows }, { data: summary }] = await Promise.all([
+      supabase
+        .from("validations")
+        .select("item_no, score")
+        .eq("validator_id", user.id)
+        .eq("type", activeType),
+      supabase
+        .from("validation_summaries")
+        .select("validator_name, validator_nip, validated_at, comment, verdict")
+        .eq("validator_id", user.id)
+        .maybeSingle(),
+    ]);
 
     for (const row of valRows ?? []) {
       initialScores[row.item_no] = row.score;
     }
-
-    const { data: summary } = await supabase
-      .from("validation_summaries")
-      .select("validator_name, validator_nip, validated_at, comment, verdict")
-      .eq("validator_id", user.id)
-      .maybeSingle();
 
     if (summary) {
       initialSummary = {
