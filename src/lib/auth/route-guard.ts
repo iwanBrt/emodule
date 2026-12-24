@@ -12,6 +12,7 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
 
 export function isSafeNextPath(nextPath: string | null | undefined): boolean {
   if (!nextPath) return false;
+  if (/[\u0000-\u001f\u007f\\]/.test(nextPath)) return false;
   return nextPath.startsWith("/") && !nextPath.startsWith("//");
 }
 

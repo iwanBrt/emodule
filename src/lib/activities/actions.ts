@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getCurrentSessionUser } from "@/lib/auth/session";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -21,9 +22,15 @@ export async function getPublicQuestionsByBank(
 ): Promise<PublicQuestion[]> {
   if (!isSupabaseConfigured()) return [];
 
-  const supabase = await createServerSupabaseClient();
-  let query = supabase
-    .from("questions_public")
+  const sessionUser = await getCurrentSessionUser();
+  if (!sessionUser) return [];
+
+  // Pilih HANYA kolom publik (tanpa `key` dan `explanation`) di server
+  // agar Siswa, Validator (mode inspeksi), dan Admin dapat memuat soal
+  // tanpa membocorkan kunci jawaban ke klien.
+  const admin = createAdminSupabaseClient();
+  let query = admin
+    .from("questions")
     .select("id, bank, number, indicator, level, stem, options")
     .eq("bank", bank)
     .order("number", { ascending: true });

@@ -16,6 +16,11 @@ import {
   validatorLoginSchema,
 } from "./schemas";
 import { isSafeNextPath } from "./route-guard";
+import { getCurrentSessionUser, type SessionUser } from "./session";
+
+export async function getSessionUserClientAction(): Promise<SessionUser | null> {
+  return getCurrentSessionUser();
+}
 
 export interface AuthActionState {
   error: string | null;

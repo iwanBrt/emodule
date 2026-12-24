@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -23,7 +26,10 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { logoutAction } from "@/lib/auth/actions";
+import {
+  getSessionUserClientAction,
+  logoutAction,
+} from "@/lib/auth/actions";
 import {
   EXPERT_TYPE_LABELS,
   getDefaultHomeForRole,
@@ -31,6 +37,40 @@ import {
   type UserRole,
 } from "@/lib/auth/constants";
 import type { SessionUser } from "@/lib/auth/session";
+
+// Penyimpanan sesi memori di klien agar halaman statis (/materi, /petunjuk, /tujuan, /peta-konsep)
+// tetap mempertahankan peran aktif (Validator / Admin / Siswa) tanpa jatuh ke fallback "Siswa".
+let cachedClientUser: SessionUser | null | undefined = undefined;
+let inflightSessionFetch: Promise<void> | null = null;
+const sessionListeners = new Set<() => void>();
+
+function subscribeClientSession(listener: () => void) {
+  sessionListeners.add(listener);
+  return () => {
+    sessionListeners.delete(listener);
+  };
+}
+
+function getClientSessionSnapshot(): SessionUser | null | undefined {
+  return cachedClientUser;
+}
+
+function getServerSessionSnapshot(): SessionUser | null | undefined {
+  return undefined;
+}
+
+function updateCachedClientUser(next: SessionUser | null | undefined) {
+  if (
+    cachedClientUser?.id === next?.id &&
+    cachedClientUser?.role === next?.role &&
+    cachedClientUser?.code === next?.code &&
+    (cachedClientUser === undefined) === (next === undefined)
+  ) {
+    return;
+  }
+  cachedClientUser = next;
+  sessionListeners.forEach((fn) => fn());
+}
 
 export type AppNavKey =
   | "beranda"
@@ -325,23 +365,61 @@ export function AppShell({
   hideModuleNav = false,
   children,
 }: AppShellProps) {
-  const activeRole: UserRole = user?.role ?? "siswa";
-  const roleLabel =
-    user?.role === "validator" && user.expertType
-      ? `${ROLE_LABELS.validator} · ${EXPERT_TYPE_LABELS[user.expertType]}`
+  const clientCachedUser = useSyncExternalStore(
+    subscribeClientSession,
+    getClientSessionSnapshot,
+    getServerSessionSnapshot
+  );
+
+  useEffect(() => {
+    if (user !== undefined) {
+      updateCachedClientUser(user);
+      return;
+    }
+    if (cachedClientUser === undefined && !inflightSessionFetch) {
+      inflightSessionFetch = getSessionUserClientAction()
+        .then((fetched) => {
+          updateCachedClientUser(fetched);
+        })
+        .catch(() => {
+          updateCachedClientUser(null);
+        })
+        .finally(() => {
+          inflightSessionFetch = null;
+        });
+    }
+  }, [user]);
+
+  const resolvedUser = user !== undefined ? user : clientCachedUser;
+  const isResolvingSession = resolvedUser === undefined;
+
+  const activeRole: UserRole = resolvedUser?.role ?? "siswa";
+  const roleLabel = isResolvingSession
+    ? "Memuat sesi..."
+    : resolvedUser?.role === "validator" && resolvedUser.expertType
+      ? `${ROLE_LABELS.validator} · ${EXPERT_TYPE_LABELS[resolvedUser.expertType]}`
       : ROLE_LABELS[activeRole];
 
-  const userCode = user?.code ?? "E-MODUL";
-  const initial = user ? user.code.slice(0, 2).toUpperCase() : "KK";
+  const userCode = isResolvingSession
+    ? "..."
+    : (resolvedUser?.code ?? "E-MODUL");
+  const initial =
+    resolvedUser && !isResolvingSession
+      ? resolvedUser.code.slice(0, 2).toUpperCase()
+      : "KK";
   const homeHref = getDefaultHomeForRole(activeRole);
   const navGroups = getNavGroupsForRole(activeRole);
   const flatItems = navGroups.flatMap((g) => g.items);
   const brandMeta = ROLE_WORKSPACE_BADGE[activeRole];
 
   const isValidatorInspectingModule =
-    activeRole === "validator" && activeSection !== "validasi";
+    !isResolvingSession &&
+    activeRole === "validator" &&
+    activeSection !== "validasi";
   const isAdminPreviewingNonAdmin =
-    activeRole === "admin" && !activeSection.startsWith("admin");
+    !isResolvingSession &&
+    activeRole === "admin" &&
+    !activeSection.startsWith("admin");
 
   if (hideModuleNav) {
     return (
@@ -370,7 +448,7 @@ export function AppShell({
                 <strong className="font-semibold text-foreground">
                   {userCode}
                 </strong>
-                {user?.classCode ? ` · ${user.classCode}` : ""}
+                {resolvedUser?.classCode ? ` · ${resolvedUser.classCode}` : ""}
               </span>
             </div>
           </div>
@@ -462,7 +540,7 @@ export function AppShell({
               <div className="min-w-0 leading-tight">
                 <p className="truncate text-xs font-bold text-foreground">
                   {userCode}
-                  {user?.classCode ? ` · ${user.classCode}` : ""}
+                  {resolvedUser?.classCode ? ` · ${resolvedUser.classCode}` : ""}
                 </p>
                 <p className="truncate text-[11px] text-muted-foreground">
                   {roleLabel}
@@ -470,7 +548,10 @@ export function AppShell({
               </div>
             </div>
 
-            <form action={logoutAction}>
+            <form
+              action={logoutAction}
+              onSubmit={() => updateCachedClientUser(undefined)}
+            >
               <button
                 type="submit"
                 title="Keluar"
@@ -517,16 +598,19 @@ export function AppShell({
                 </span>
                 <span className="text-xs font-semibold text-foreground">
                   {userCode}
-                  {user?.classCode ? (
+                  {resolvedUser?.classCode ? (
                     <span className="font-normal text-muted-foreground">
                       {" "}
-                      · {user.classCode}
+                      · {resolvedUser.classCode}
                     </span>
                   ) : null}
                 </span>
               </div>
 
-              <form action={logoutAction}>
+              <form
+                action={logoutAction}
+                onSubmit={() => updateCachedClientUser(undefined)}
+              >
                 <button
                   type="submit"
                   aria-label="Keluar"

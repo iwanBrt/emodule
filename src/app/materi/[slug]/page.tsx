@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,23 +32,15 @@ const MDX_BY_SLUG: Record<SubmateriMeta["slug"], React.ComponentType> = {
   pergeseran: PergeseranMdx,
 };
 
+export const metadata: Metadata = {
+  title: "Materi Kesetimbangan Kimia",
+};
+
 export function generateStaticParams() {
   return SUBMATERI_LIST.map((sub) => ({ slug: sub.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const meta = getSubmateriBySlug(slug);
-  return {
-    title: meta ? meta.title : "Materi",
-  };
-}
-
-export default async function MateriSlugPage({
+async function MateriSlugBody({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -68,8 +61,7 @@ export default async function MateriSlugPage({
       : null;
 
   return (
-    <AppShell activeSection="materi">
-      <div className="space-y-6">
+    <div className="space-y-6">
         {/* Pemilih Submateri 4 Kolom */}
         <nav
           aria-label="Daftar submateri"
@@ -267,7 +259,26 @@ export default async function MateriSlugPage({
             </div>
           </aside>
         </div>
-      </div>
+    </div>
+  );
+}
+
+export default function MateriSlugPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <AppShell activeSection="materi">
+      <Suspense
+        fallback={
+          <div className="flex min-h-[50vh] items-center justify-center p-6 text-sm text-muted-foreground">
+            Memuat materi pembelajaran...
+          </div>
+        }
+      >
+        <MateriSlugBody params={params} />
+      </Suspense>
     </AppShell>
   );
 }

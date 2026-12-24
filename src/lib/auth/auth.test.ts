@@ -142,6 +142,8 @@ describe("Proteksi route per peran (evaluateRouteAccess)", () => {
   it("memvalidasi keamanan redirect nextPath", () => {
     expect(isSafeNextPath("/materi/kc")).toBe(true);
     expect(isSafeNextPath("//evil.example")).toBe(false);
+    expect(isSafeNextPath("/\\evil.example")).toBe(false);
+    expect(isSafeNextPath("/materi\n/kc")).toBe(false);
     expect(isSafeNextPath("https://evil.example")).toBe(false);
   });
 });

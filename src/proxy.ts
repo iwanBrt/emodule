@@ -41,15 +41,32 @@ export async function proxy(request: NextRequest) {
 
   // Verifikasi JWT lokal & segarkan cookie sesi tanpa round-trip Postgres.
   // Pengecekan hak akses ketat (RBAC) dilakukan di halaman/server action terkait.
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims as
-    | { sub?: string; app_metadata?: { role?: unknown } }
-    | undefined;
-
   let role: UserRole | null = null;
-  if (claims?.sub) {
-    const claimRole = claims.app_metadata?.role;
-    role = isValidUserRole(claimRole) ? claimRole : "siswa";
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    if (error) {
+      // Bersihkan cookie sesi kedaluwarsa/yatim (mis. refresh_token_not_found)
+      request.cookies.getAll().forEach((c) => {
+        if (c.name.startsWith("sb-")) {
+          response.cookies.delete(c.name);
+        }
+      });
+    } else {
+      const claims = data?.claims as
+        | { sub?: string; app_metadata?: { role?: unknown } }
+        | undefined;
+
+      if (claims?.sub) {
+        const claimRole = claims.app_metadata?.role;
+        role = isValidUserRole(claimRole) ? claimRole : "siswa";
+      }
+    }
+  } catch {
+    request.cookies.getAll().forEach((c) => {
+      if (c.name.startsWith("sb-")) {
+        response.cookies.delete(c.name);
+      }
+    });
   }
 
   const decision = evaluateRouteAccess(pathname, role);

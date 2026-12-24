@@ -7,14 +7,18 @@ import {
   ArrowUpRight,
   Calculator,
   Eye,
+  Loader2,
   Save,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ChemInspectorPanel } from "@/components/instruments/chem-inspector-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { saveValidationAction } from "@/lib/instruments/actions";
+import { draftValidatorRevisionNotesAction } from "@/lib/instruments/ai-validator";
 import {
   VALIDASI_MATERI_ITEMS,
   VALIDASI_MEDIA_ITEMS,
@@ -81,6 +85,7 @@ export function ValidasiForm({
     "tanpa_revisi" | "revisi" | "belum_layak"
   >(initialSummary.verdict);
   const [isPending, startTransition] = useTransition();
+  const [isDraftingNote, startDraftTransition] = useTransition();
 
   const filled = Object.keys(scores).length;
   const fillPct =
@@ -125,6 +130,43 @@ export function ValidasiForm({
     });
   };
 
+  const handleQuickDraftComment = () => {
+    if (filled === 0) {
+      toast.info(
+        "Berikan skor pada minimal beberapa butir terlebih dahulu agar saran revisi sesuai penilaian Anda."
+      );
+      return;
+    }
+    startDraftTransition(async () => {
+      const res = await draftValidatorRevisionNotesAction({
+        type,
+        verdict,
+        scores,
+        existingComment: comment,
+      });
+      if (!res.ok || !res.draft) {
+        toast.error(res.error ?? "Gagal menyusun draf catatan revisi.");
+        return;
+      }
+      setComment(res.draft);
+      toast.success(
+        "Draf catatan revisi berhasil disusun dari skor Anda. Silakan tinjau atau sunting sebelum menyimpan."
+      );
+    });
+  };
+
+  const handleApplyRevisionDraft = (
+    draft: string,
+    mode: "replace" | "append"
+  ) => {
+    setComment((prev) => {
+      if (mode === "append" && prev.trim().length > 0) {
+        return `${prev.trim()}\n\n${draft.trim()}`;
+      }
+      return draft.trim();
+    });
+  };
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -143,6 +185,15 @@ export function ValidasiForm({
             disalin persis dari Lampiran 5–6 proposal.
           </p>
         </div>
+
+        {/* Asisten AI Validator: CHEM Inspector */}
+        <ChemInspectorPanel
+          type={type}
+          scores={scores}
+          verdict={verdict}
+          existingComment={comment}
+          onApplyRevisionDraft={handleApplyRevisionDraft}
+        />
 
         {/* 1. Identitas Validator */}
         <section className={sectionClass}>
@@ -300,11 +351,30 @@ export function ValidasiForm({
             ))}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="val-comment">Catatan &amp; Saran Perbaikan</Label>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="val-comment">Catatan &amp; Saran Perbaikan</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isDraftingNote}
+                onClick={handleQuickDraftComment}
+                className="h-8 gap-1.5 rounded-xl border-primary/35 bg-accent/40 text-xs font-semibold text-primary hover:bg-accent"
+              >
+                {isDraftingNote ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="size-3.5" />
+                )}
+                {isDraftingNote
+                  ? "Menyusun Catatan..."
+                  : "Bantu Susun Catatan dari Skor Rendah"}
+              </Button>
+            </div>
             <Textarea
               id="val-comment"
-              rows={4}
+              rows={5}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Tuliskan catatan, koreksi konsep/media, atau saran revisi..."

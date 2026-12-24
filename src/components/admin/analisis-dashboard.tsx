@@ -3,7 +3,9 @@
 import Papa from "papaparse";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { ChemAnalyticsPanel } from "@/components/admin/chem-analytics-panel";
 import { Button } from "@/components/ui/button";
+import { sanitizeCsvRows } from "@/lib/admin/csv-utils";
 import {
   Table,
   TableBody,
@@ -19,7 +21,7 @@ function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
     toast.info("Belum ada data untuk diekspor.");
     return;
   }
-  const csv = Papa.unparse(rows);
+  const csv = Papa.unparse(sanitizeCsvRows(rows));
   const blob = new Blob(["\uFEFF" + csv], {
     type: "text/csv;charset=utf-8;",
   });
@@ -153,6 +155,9 @@ export function AnalisisDashboard({ data }: { data: AdminAnalyticsPayload }) {
           </dd>
         </div>
       </dl>
+
+      {/* Co-Pilot AI Peneliti & Guru: CHEM Analytics */}
+      <ChemAnalyticsPanel />
 
       {/* Uji Hipotesis & Normalitas */}
       <section className="grid gap-4 sm:grid-cols-2">

@@ -165,6 +165,41 @@ export async function autosaveTestAnswerAction(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Sesi tidak ditemukan." };
 
+  const admin = createAdminSupabaseClient();
+  const { data: attempt } = await admin
+    .from("attempts")
+    .select("id, user_id, started_at, submitted_at, test_sets(duration_min)")
+    .eq("id", attemptId)
+    .maybeSingle<{
+      id: string;
+      user_id: string;
+      started_at: string;
+      submitted_at: string | null;
+      test_sets: { duration_min: number | null } | { duration_min: number | null }[] | null;
+    }>();
+
+  if (!attempt || attempt.user_id !== user.id) {
+    return { ok: false, error: "Sesi tes tidak valid." };
+  }
+
+  if (attempt.submitted_at) {
+    return { ok: false, error: "Jawaban tidak dapat diubah karena tes sudah dikirim." };
+  }
+
+  const ts = Array.isArray(attempt.test_sets)
+    ? attempt.test_sets[0]
+    : attempt.test_sets;
+  if (ts?.duration_min && ts.duration_min > 0) {
+    const deadlineMs =
+      new Date(attempt.started_at).getTime() + ts.duration_min * 60_000 + 15_000;
+    if (Date.now() > deadlineMs) {
+      return {
+        ok: false,
+        error: "Waktu pengerjaan tes telah habis. Silakan kirim jawaban Anda.",
+      };
+    }
+  }
+
   const { error } = await supabase.from("answers").upsert(
     {
       attempt_id: attemptId,

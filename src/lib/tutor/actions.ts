@@ -37,6 +37,9 @@ export interface ChemSessionStatus {
 const MAX_QUESTION_LENGTH = 600;
 const MIN_QUESTION_LENGTH = 3;
 
+// Pengunci permintaan paralel per user untuk mencegah race condition (TOCTOU) pada kuota AI.
+const activeAskUsers = new Set<string>();
+
 async function hasActiveUnsubmittedExam(userId: string): Promise<boolean> {
   if (!isSupabaseConfigured()) return false;
   const supabase = await createServerSupabaseClient();
@@ -148,70 +151,93 @@ export async function askChemAction(payload: {
     };
   }
 
-  const usedCount = await fetchUserQuestionCount(user.id);
-  const preCheck = evaluateStudentQuota(usedCount, config);
-  if (!preCheck.allowed) {
+  if (activeAskUsers.has(user.id)) {
     return {
       ok: false,
-      error: preCheck.reason ?? "Kuota pertanyaan siswa sudah habis.",
-      quota: preCheck,
+      error:
+        "Pertanyaan sebelumnya masih diproses. Tunggu sebentar sebelum mengirim pertanyaan berikutnya.",
     };
   }
 
-  const aiResult = await generateChemReply({
-    pageContext: cleanContext,
-    question: trimmedQuestion,
-    recentTurns: payload.recentTurns,
-  });
+  activeAskUsers.add(user.id);
+  try {
+    const usedCount = await fetchUserQuestionCount(user.id);
+    const preCheck = evaluateStudentQuota(usedCount, config);
+    if (!preCheck.allowed) {
+      return {
+        ok: false,
+        error: preCheck.reason ?? "Kuota pertanyaan siswa sudah habis.",
+        quota: preCheck,
+      };
+    }
 
-  if (!aiResult.ok) {
+    const aiResult = await generateChemReply({
+      pageContext: cleanContext,
+      question: trimmedQuestion,
+      recentTurns: payload.recentTurns,
+    });
+
+    if (!aiResult.ok) {
+      return {
+        ok: false,
+        error: aiResult.error,
+        quota: preCheck,
+      };
+    }
+
+    const latestUsedCount = await fetchUserQuestionCount(user.id);
+    const postCheck = evaluateStudentQuota(latestUsedCount, config);
+    if (!postCheck.allowed) {
+      return {
+        ok: false,
+        error: postCheck.reason ?? "Kuota pertanyaan siswa sudah habis.",
+        quota: postCheck,
+      };
+    }
+
+    const nowIso = new Date().toISOString();
+    let insertedId = `local-${Date.now()}`;
+    const encodedPageSlug = encodePageSlugWithSession(
+      resolvedSessionId,
+      cleanContext
+    );
+
+    if (isSupabaseConfigured()) {
+      const supabase = await createServerSupabaseClient();
+      const { data: inserted, error: insertError } = await supabase
+        .from("ai_logs")
+        .insert({
+          user_id: user.id,
+          page_slug: encodedPageSlug,
+          question: trimmedQuestion,
+          answer: aiResult.answer,
+        })
+        .select("id, created_at")
+        .single();
+
+      if (!insertError && inserted) {
+        insertedId = inserted.id;
+      }
+    }
+
+    const updatedQuota = evaluateStudentQuota(latestUsedCount + 1, config);
+
     return {
-      ok: false,
-      error: aiResult.error,
-      quota: preCheck,
-    };
-  }
-
-  const nowIso = new Date().toISOString();
-  let insertedId = `local-${Date.now()}`;
-  const encodedPageSlug = encodePageSlugWithSession(
-    resolvedSessionId,
-    cleanContext
-  );
-
-  if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
-    const { data: inserted, error: insertError } = await supabase
-      .from("ai_logs")
-      .insert({
-        user_id: user.id,
-        page_slug: encodedPageSlug,
+      ok: true,
+      entry: {
+        id: insertedId,
+        sessionId: resolvedSessionId,
+        pageSlug: cleanContext,
         question: trimmedQuestion,
         answer: aiResult.answer,
-      })
-      .select("id, created_at")
-      .single();
-
-    if (!insertError && inserted) {
-      insertedId = inserted.id;
-    }
+        reported: false,
+        createdAt: nowIso,
+      },
+      quota: updatedQuota,
+    };
+  } finally {
+    activeAskUsers.delete(user.id);
   }
-
-  const updatedQuota = evaluateStudentQuota(usedCount + 1, config);
-
-  return {
-    ok: true,
-    entry: {
-      id: insertedId,
-      sessionId: resolvedSessionId,
-      pageSlug: cleanContext,
-      question: trimmedQuestion,
-      answer: aiResult.answer,
-      reported: false,
-      createdAt: nowIso,
-    },
-    quota: updatedQuota,
-  };
 }
 
 export async function reportChemAnswerAction(

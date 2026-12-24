@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { ChemAnalyticsPanel } from "@/components/admin/chem-analytics-panel";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { getAdminAnalyticsData } from "@/lib/admin/actions";
@@ -288,6 +289,9 @@ async function AdminContent() {
             </div>
           </div>
         </section>
+
+        {/* Baris 1.5: Co-Pilot AI Peneliti & Guru (CHEM Analytics) */}
+        <ChemAnalyticsPanel />
 
         {/* Baris 2: 4 Modul Pengelolaan Utama */}
         <section className="space-y-4">
