@@ -24,7 +24,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { logoutAction } from "@/lib/auth/actions";
-import { TanyaChemWidget } from "@/components/tutor/tanya-chem-widget";
 import {
   EXPERT_TYPE_LABELS,
   getDefaultHomeForRole,
@@ -320,14 +319,6 @@ const ROLE_WORKSPACE_BADGE: Record<UserRole, { title: string; sub: string }> = {
   },
 };
 
-const FLOATING_ONLY_SECTIONS: Set<AppNavKey> = new Set([
-  "beranda",
-  "petunjuk",
-  "tujuan",
-  "peta-konsep",
-  "refleksi",
-]);
-
 export function AppShell({
   user,
   activeSection = "beranda",
@@ -619,13 +610,6 @@ export function AppShell({
         <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
-
-        {FLOATING_ONLY_SECTIONS.has(activeSection) && (
-          <TanyaChemWidget
-            variant="floating"
-            pageContext={SECTION_TITLES[activeSection]}
-          />
-        )}
 
         <footer className="border-t border-border/70 bg-card/40 py-4">
           <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">

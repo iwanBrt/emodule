@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProgressToggle } from "@/components/progress/progress-toggle";
-import { TanyaChemWidget } from "@/components/tutor/tanya-chem-widget";
 import { Button } from "@/components/ui/button";
 import { requireSessionUser } from "@/lib/auth/session";
 import { getUserProgressSlugs } from "@/lib/progress/actions";
@@ -51,8 +50,6 @@ async function RangkumanContent() {
             </li>
           ))}
         </ol>
-
-        <TanyaChemWidget pageContext="Rangkuman Kesetimbangan Kimia" />
 
         <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <ProgressToggle

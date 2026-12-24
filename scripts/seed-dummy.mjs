@@ -346,8 +346,183 @@ const KUIS_DUMMY = [
   },
 ];
 
+const EVALUASI_DUMMY = [
+  {
+    bank: "evaluasi",
+    number: 1,
+    indicator: "11.4.1",
+    level: "C2",
+    stem: "Ciri utama bahwa suatu sistem reaksi telah mencapai kesetimbangan dinamis secara makroskopis adalah ...",
+    options: [
+      { label: "A", text: "Suhu sistem selalu turun menjadi 0°C" },
+      { label: "B", text: "Tidak terjadi perubahan sifat yang dapat diamati seperti warna, tekanan, atau konsentrasi" },
+      { label: "C", text: "Seluruh pereaksi berubah sempurna menjadi produk" },
+      { label: "D", text: "Reaksi berlangsung hanya satu arah ke kanan" },
+      { label: "E", text: "Jumlah mol pereaksi selalu dua kali jumlah mol produk" },
+    ],
+    key: "B",
+    explanation:
+      "Secara makroskopis tidak tampak perubahan karena laju reaksi maju sama dengan laju reaksi balik, meskipun secara mikroskopis reaksi tetap berlangsung.",
+  },
+  {
+    bank: "evaluasi",
+    number: 2,
+    indicator: "11.4.1",
+    level: "C2",
+    stem: "Reaksi berikut yang termasuk reaksi irreversibel (berlangsung satu arah) adalah ...",
+    options: [
+      { label: "A", text: "N2(g) + 3H2(g) ⇌ 2NH3(g)" },
+      { label: "B", text: "H2(g) + I2(g) ⇌ 2HI(g)" },
+      { label: "C", text: "CH4(g) + 2O2(g) → CO2(g) + 2H2O(g)" },
+      { label: "D", text: "PCl5(g) ⇌ PCl3(g) + Cl2(g)" },
+      { label: "E", text: "N2O4(g) ⇌ 2NO2(g)" },
+    ],
+    key: "C",
+    explanation:
+      "Pembakaran metana (CH4) menghasilkan CO2 dan H2O berlangsung satu arah dan tidak kembali menjadi CH4 dan O2 pada kondisi reaksi tersebut.",
+  },
+  {
+    bank: "evaluasi",
+    number: 3,
+    indicator: "11.4.3",
+    level: "C3",
+    stem: "Untuk reaksi heterogen CaCO3(s) ⇌ CaO(s) + CO2(g), rumusan tetapan kesetimbangan konsentrasi (Kc) yang benar adalah ...",
+    options: [
+      { label: "A", text: "Kc = ([CaO][CO2]) / [CaCO3]" },
+      { label: "B", text: "Kc = [CaO][CO2]" },
+      { label: "C", text: "Kc = [CO2]" },
+      { label: "D", text: "Kc = 1 / [CO2]" },
+      { label: "E", text: "Kc = [CO2] / [CaCO3]" },
+    ],
+    key: "C",
+    explanation:
+      "Zat padat murni CaCO3(s) dan CaO(s) tidak dimasukkan ke persamaan Kc, sehingga Kc = [CO2].",
+  },
+  {
+    bank: "evaluasi",
+    number: 4,
+    indicator: "11.4.3",
+    level: "C3",
+    stem: "Dalam wadah 1 L pada keadaan setimbang terdapat 0,5 mol A, 0,4 mol B, dan 1,0 mol C sesuai reaksi A(g) + B(g) ⇌ C(g). Nilai Kc reaksi tersebut adalah ...",
+    options: [
+      { label: "A", text: "0,2" },
+      { label: "B", text: "2,0" },
+      { label: "C", text: "4,0" },
+      { label: "D", text: "5,0" },
+      { label: "E", text: "10,0" },
+    ],
+    key: "D",
+    explanation:
+      "Karena V = 1 L, maka [A]=0,5 M, [B]=0,4 M, [C]=1,0 M. Kc = [C]/([A][B]) = 1,0/(0,5 × 0,4) = 1,0/0,2 = 5,0.",
+  },
+  {
+    bank: "evaluasi",
+    number: 5,
+    indicator: "11.4.3",
+    level: "C4",
+    stem: "Suatu reaksi kesetimbangan memiliki nilai Kc = 1,2 × 10^-5 pada suhu T. Kesimpulan yang paling tepat mengenai komposisi zat saat setimbang adalah ...",
+    options: [
+      { label: "A", text: "Jumlah produk jauh lebih banyak daripada pereaksi" },
+      { label: "B", text: "Jumlah pereaksi jauh lebih banyak daripada produk" },
+      { label: "C", text: "Reaksi tidak pernah terjadi" },
+      { label: "D", text: "Konsentrasi pereaksi sama dengan nol" },
+      { label: "E", text: "Katalis harus ditambahkan agar nilai Kc menjadi besar" },
+    ],
+    key: "B",
+    explanation:
+      "Nilai Kc yang sangat kecil (<< 1) menunjukkan pembilang (produk) jauh lebih kecil daripada penyebut (pereaksi) pada keadaan setimbang.",
+  },
+  {
+    bank: "evaluasi",
+    number: 6,
+    indicator: "11.4.4",
+    level: "C3",
+    stem: "Pada suhu tertentu, reaksi PCl5(g) ⇌ PCl3(g) + Cl2(g) mencapai setimbang dengan P(PCl5) = 0,5 atm, P(PCl3) = 1 atm, dan P(Cl2) = 1 atm. Nilai Kp adalah ...",
+    options: [
+      { label: "A", text: "0,5" },
+      { label: "B", text: "1,0" },
+      { label: "C", text: "2,0" },
+      { label: "D", text: "4,0" },
+      { label: "E", text: "8,0" },
+    ],
+    key: "C",
+    explanation:
+      "Kp = (P(PCl3) × P(Cl2)) / P(PCl5) = (1 × 1) / 0,5 = 2,0.",
+  },
+  {
+    bank: "evaluasi",
+    number: 7,
+    indicator: "11.4.4",
+    level: "C3",
+    stem: "Nilai Δn untuk persamaan hubungan Kp = Kc(RT)^Δn pada reaksi 2SO2(g) + O2(g) ⇌ 2SO3(g) adalah ...",
+    options: [
+      { label: "A", text: "+2" },
+      { label: "B", text: "+1" },
+      { label: "C", text: "0" },
+      { label: "D", text: "-1" },
+      { label: "E", text: "-2" },
+    ],
+    key: "D",
+    explanation:
+      "Δn = jumlah koefisien gas produk − jumlah koefisien gas pereaksi = 2 − (2 + 1) = −1.",
+  },
+  {
+    bank: "evaluasi",
+    number: 8,
+    indicator: "11.4.2",
+    level: "C3",
+    stem: "Pada reaksi setimbang H2(g) + I2(g) ⇌ 2HI(g), apabila tekanan wadah diperbesar pada suhu tetap maka kesetimbangan akan ...",
+    options: [
+      { label: "A", text: "Bergeser ke kanan" },
+      { label: "B", text: "Bergeser ke kiri" },
+      { label: "C", text: "Tidak bergeser" },
+      { label: "D", text: "Berhenti seketika" },
+      { label: "E", text: "Memperbesar nilai Kc" },
+    ],
+    key: "C",
+    explanation:
+      "Jumlah mol gas di kiri (1 + 1 = 2) sama dengan jumlah mol gas di kanan (2), sehingga perubahan tekanan/volume tidak menggeser kesetimbangan.",
+  },
+  {
+    bank: "evaluasi",
+    number: 9,
+    indicator: "11.4.2",
+    level: "C3",
+    stem: "Pada sistem setimbang N2(g) + 3H2(g) ⇌ 2NH3(g), jika gas NH3 yang terbentuk terus dikeluarkan dari sistem, maka kesetimbangan akan bergeser ke arah ...",
+    options: [
+      { label: "A", text: "Kanan, menghasilkan lebih banyak NH3" },
+      { label: "B", text: "Kiri, menguraikan NH3" },
+      { label: "C", text: "Tidak bergeser" },
+      { label: "D", text: "Menurunkan suhu sistem secara permanen" },
+      { label: "E", text: "Mengubah nilai Kp menjadi lebih kecil" },
+    ],
+    key: "A",
+    explanation:
+      "Pengurangan konsentrasi produk (NH3) membuat sistem berusaha mengganti NH3 yang hilang dengan bergeser ke kanan.",
+  },
+  {
+    bank: "evaluasi",
+    number: 10,
+    indicator: "11.4.5",
+    level: "C4",
+    stem: "Dalam proses Haber-Bosch (N2 + 3H2 ⇌ 2NH3 + kalor), penggunaan suhu optimum sekitar 450°C (bukan suhu terlalu rendah) bertujuan agar ...",
+    options: [
+      { label: "A", text: "Nilai Kp menjadi nol" },
+      { label: "B", text: "Reaksi tidak membutuhkan katalis besi" },
+      { label: "C", text: "Laju reaksi tetap cukup cepat sehingga produksi amonia ekonomis" },
+      { label: "D", text: "Kesetimbangan bergeser sepenuhnya ke arah reaktan" },
+      { label: "E", text: "Tekanan parsial gas N2 menjadi nol" },
+    ],
+    key: "C",
+    explanation:
+      "Secara termodinamika suhu rendah menguntungkan hasil NH3, tetapi laju reaksinya sangat lambat. Suhu optimum dipilih agar laju reaksi tetap memadai bagi industri.",
+  },
+];
+
 async function main() {
-  console.log("Menambahkan data dummy: Latihan, Kuis Interaktif, & Pretest/Posttest...");
+  console.log(
+    "Menambahkan data dummy: Latihan, Kuis Interaktif, Evaluasi Akhir, & Pretest/Posttest..."
+  );
 
   // 1. Seed bank latihan (12 soal)
   const { data: latihanRows, error: latihanErr } = await admin
@@ -367,6 +542,16 @@ async function main() {
 
   if (kuisErr) {
     throw new Error(`Gagal upsert soal kuis: ${kuisErr.message}`);
+  }
+
+  // 2b. Seed bank evaluasi akhir (10 soal)
+  const { data: evaluasiRows, error: evaluasiErr } = await admin
+    .from("questions")
+    .upsert(EVALUASI_DUMMY, { onConflict: "bank,number" })
+    .select("id");
+
+  if (evaluasiErr) {
+    throw new Error(`Gagal upsert soal evaluasi: ${evaluasiErr.message}`);
   }
 
   // 3. Isi pretest & posttest dengan 20 soal seimbang dari bank tryout
@@ -420,6 +605,7 @@ async function main() {
 
   console.log(`- Bank latihan       : ${latihanRows?.length ?? 0} soal (3 per submateri)`);
   console.log(`- Bank kuis          : ${kuisRows?.length ?? 0} soal interaktif dengan kunci & pembahasan`);
+  console.log(`- Bank evaluasi      : ${evaluasiRows?.length ?? 0} soal evaluasi akhir`);
   console.log("Seed data dummy selesai!");
 }
 
